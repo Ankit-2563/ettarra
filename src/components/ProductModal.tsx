@@ -12,6 +12,7 @@ import {
 } from "@/data/coffees";
 import { useCart } from "@/context/CartContext";
 import { CloseIcon } from "./Icons";
+import { FilterDropdown } from "./FilterDropdown";
 
 interface ProductModalProps {
   coffee: CoffeeProduct | null;
@@ -87,7 +88,7 @@ export function ProductModal({ coffee, onClose }: ProductModalProps) {
       }}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="m-auto w-[calc(100%-2rem)] max-w-3xl border border-[#1a1614]/15 bg-[#faf8f5] p-0 text-[#1a1614] shadow-2xl"
+      className="m-auto w-[calc(100%-2rem)] max-w-3xl overflow-visible border border-[#1a1614]/15 bg-[#faf8f5] p-0 text-[#1a1614] shadow-2xl"
     >
       <div className="grid grid-cols-1 md:grid-cols-12">
         <div className="relative min-h-[260px] border-b border-[#1a1614]/10 bg-[#f2efe9] md:col-span-5 md:min-h-[460px] md:border-r md:border-b-0">
@@ -215,18 +216,15 @@ export function ProductModal({ coffee, onClose }: ProductModalProps) {
                 })}
               </div>
 
-              <select
-                aria-label="Select grind"
+              <FilterDropdown
+                label="Grind"
                 value={grind}
-                onChange={(e) => setGrind(e.target.value as GrindOption)}
-                className="min-h-[36px] border border-[#1a1614]/15 bg-[#faf8f5] px-3 py-1.5 text-xs font-medium text-[#1a1614] cursor-pointer"
-              >
-                {GRIND_OPTIONS.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+                options={GRIND_OPTIONS}
+                onChange={setGrind}
+                align="right"
+                direction="up"
+                bordered
+              />
             </div>
 
             <button

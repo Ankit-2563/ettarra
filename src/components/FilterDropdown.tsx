@@ -9,6 +9,9 @@ interface FilterDropdownProps<T extends string> {
   value: T;
   options: readonly T[];
   onChange: (next: T) => void;
+  align?: "left" | "right";
+  direction?: "down" | "up";
+  bordered?: boolean;
 }
 
 export function FilterDropdown<T extends string>({
@@ -16,6 +19,9 @@ export function FilterDropdown<T extends string>({
   value,
   options,
   onChange,
+  align = "left",
+  direction = "down",
+  bordered = false,
 }: FilterDropdownProps<T>) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -53,10 +59,13 @@ export function FilterDropdown<T extends string>({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    const initialY = direction === "up" ? 6 : -6;
+    const closeY = direction === "up" ? 4 : -4;
+
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       menu.style.opacity = "0";
-      menu.style.transform = "translateY(-6px) scale(0.97)";
+      menu.style.transform = `translateY(${initialY}px) scale(0.97)`;
       return;
     }
 
@@ -70,14 +79,14 @@ export function FilterDropdown<T extends string>({
     if (open) {
       const aMenu = animate(menu, {
         opacity: [0, 1],
-        translateY: [-6, 0],
+        translateY: [initialY, 0],
         scale: [0.97, 1],
         duration: 280,
         ease: "inOutCubic",
       });
       const aItems = animate(optionItems, {
         opacity: [0, 1],
-        translateY: [-4, 0],
+        translateY: [direction === "up" ? 4 : -4, 0],
         duration: 240,
         delay: stagger(24, { start: 30 }),
         ease: "inOutCubic",
@@ -95,7 +104,7 @@ export function FilterDropdown<T extends string>({
     } else {
       const aMenu = animate(menu, {
         opacity: 0,
-        translateY: -4,
+        translateY: closeY,
         scale: 0.98,
         duration: 180,
         ease: "inOutCubic",
@@ -110,7 +119,7 @@ export function FilterDropdown<T extends string>({
         aChev.pause();
       };
     }
-  }, [open]);
+  }, [open, direction]);
 
   return (
     <div ref={rootRef} className="relative inline-block">
@@ -120,7 +129,11 @@ export function FilterDropdown<T extends string>({
         aria-expanded={open}
         aria-controls={listboxId}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[4px] px-2 py-1 text-xs text-[#6b6159] transition-colors hover:bg-[#1a1614]/[0.04] hover:text-[#1a1614] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1a1614]/40 cursor-pointer"
+        className={`inline-flex items-center gap-1.5 text-xs text-[#6b6159] transition-colors hover:text-[#1a1614] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1a1614]/40 cursor-pointer ${
+          bordered
+            ? "min-h-[36px] border border-[#1a1614]/15 bg-[#faf8f5] px-3 py-1.5 hover:bg-[#f2efe9]"
+            : "min-h-[34px] rounded-[4px] px-2 py-1 hover:bg-[#1a1614]/[0.04]"
+        }`}
       >
         <span>{label}:</span>
         <span className="font-medium text-[#1a1614]">{value}</span>
@@ -145,7 +158,13 @@ export function FilterDropdown<T extends string>({
         role="listbox"
         aria-label={label}
         aria-hidden={!open}
-        className={`absolute left-0 top-full z-30 mt-2 min-w-[196px] origin-top rounded-[6px] border border-[#1a1614]/10 bg-white/95 p-1.5 backdrop-blur-md shadow-[0_14px_34px_-10px_rgba(26,22,20,0.14),0_2px_6px_-1px_rgba(26,22,20,0.05)] ${
+        className={`absolute z-30 min-w-[196px] rounded-[6px] border border-[#1a1614]/10 bg-white/95 p-1.5 backdrop-blur-md shadow-[0_14px_34px_-10px_rgba(26,22,20,0.14),0_2px_6px_-1px_rgba(26,22,20,0.05)] ${
+          align === "right" ? "right-0" : "left-0"
+        } ${
+          direction === "up"
+            ? "bottom-full mb-2 origin-bottom"
+            : "top-full mt-2 origin-top"
+        } ${
           open ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
