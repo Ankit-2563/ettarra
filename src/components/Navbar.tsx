@@ -1,0 +1,149 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useCart } from "@/context/CartContext";
+import { CloseIcon, MenuIcon } from "./Icons";
+
+const NAV_LINKS = [
+  { href: "#ritual", label: "Ritual" },
+  { href: "#collection", label: "Shop" },
+];
+
+export function Navbar() {
+  const { totalItems, openCart } = useCart();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [onLightSurface, setOnLightSurface] = useState(false);
+
+  useEffect(() => {
+    const updateSurface = () => {
+      const ritualEl = document.getElementById("ritual");
+      if (!ritualEl) {
+        setOnLightSurface(window.scrollY > window.innerHeight * 1.8);
+        return;
+      }
+      const rect = ritualEl.getBoundingClientRect();
+      setOnLightSurface(rect.top <= 64);
+    };
+
+    updateSurface();
+    window.addEventListener("scroll", updateSurface, { passive: true });
+    window.addEventListener("resize", updateSurface, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateSurface);
+      window.removeEventListener("resize", updateSurface);
+    };
+  }, []);
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    const id = href.replace(/^#/, "");
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    setMobileOpen(false);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", href);
+  };
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+        onLightSurface
+          ? "border-b border-[#1a1614]/10 bg-[#faf8f5]/95 text-[#1a1614] backdrop-blur-md"
+          : "bg-gradient-to-b from-[#1a1411]/45 to-transparent text-[#f4efe6]"
+      }`}
+    >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-6 focus:z-50 focus:bg-[#1a1614] focus:text-[#faf8f5] focus:px-4 focus:py-2 focus:text-xs"
+      >
+        Skip to main content
+      </a>
+
+      <div className="grid h-[72px] w-full grid-cols-3 items-center px-[1.5rem] sm:px-[3rem] lg:px-[6rem]">
+        {/* Left: Navigation links / mobile menu */}
+        <div className="flex items-center">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => handleNavClick(e, link.href)}
+                className="text-sm font-normal tracking-[0.02em] opacity-85 transition-opacity hover:opacity-100"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-panel"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex h-9 w-9 items-center justify-center md:hidden cursor-pointer"
+          >
+            {mobileOpen ? (
+              <CloseIcon className="h-[18px] w-[18px]" />
+            ) : (
+              <MenuIcon className="h-[18px] w-[18px]" />
+            )}
+          </button>
+        </div>
+
+        {/* Center: Wordmark target for preloader handoff */}
+        <div className="flex justify-center">
+          <a
+            id="navbar-brand-target"
+            href="#"
+            className="font-display text-[28px] leading-none font-normal tracking-[0.02em] transition-opacity hover:opacity-75 sm:text-[30px]"
+          >
+            ettarra
+          </a>
+        </div>
+
+        {/* Right: Quiet Bag trigger */}
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={`Open shopping bag, ${totalItems} ${totalItems === 1 ? "item" : "items"}`}
+            className="inline-flex min-h-[36px] items-center gap-1.5 text-sm font-normal tracking-[0.02em] opacity-85 transition-opacity hover:opacity-100 cursor-pointer"
+          >
+            <span>Bag</span>
+            <span className="tabular-nums">({totalItems})</span>
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <nav
+          id="mobile-nav-panel"
+          aria-label="Mobile"
+          className={`border-t px-[1.5rem] py-4 md:hidden ${
+            onLightSurface
+              ? "border-[#1a1614]/10 bg-[#faf8f5] text-[#1a1614]"
+              : "border-[#f4efe6]/15 bg-[#1a1411]/95 text-[#f4efe6] backdrop-blur-md"
+          }`}
+        >
+          <ul className="flex flex-col gap-1">
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href)}
+                  className="block py-2.5 text-sm font-normal border-b border-current/10 last:border-b-0"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+}
