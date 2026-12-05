@@ -25,11 +25,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ettarra — Considered, Every Cup",
+  title: "Ettarra | Considered, Every Cup",
   description:
     "Single-estate Indian coffee, roasted to order in small cast-iron drum batches. A filmic exploration of provenance, ritual, and roast craft.",
   openGraph: {
-    title: "Ettarra — Considered, Every Cup",
+    title: "Ettarra | Considered, Every Cup",
     description:
       "Single-estate Indian coffee, roasted to order in small cast-iron drum batches.",
     type: "website",

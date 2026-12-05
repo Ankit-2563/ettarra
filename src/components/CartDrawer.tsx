@@ -191,8 +191,8 @@ export function CartDrawer() {
                         <p className="mt-0.5 text-xs text-[#6b6159]">
                           {item.weightGrams === 1000
                             ? "1kg"
-                            : `${item.weightGrams}g`}{" "}
-                          — {item.grind}
+                            : `${item.weightGrams}g`},{" "}
+                          {item.grind}
                         </p>
                       </div>
                       <span className="font-mono text-sm text-[#1a1614] tabular-nums">

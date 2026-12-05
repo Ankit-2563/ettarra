@@ -134,7 +134,7 @@ export function ProductGridCard({ coffee, onQuickView }: ProductGridCardProps) {
                 <span>Added to Bag</span>
               </>
             ) : (
-              <span className="tabular-nums">Add to Bag — ₹{priceINR}</span>
+              <span className="tabular-nums">Add to Bag (₹{priceINR})</span>
             )}
           </button>
         </div>

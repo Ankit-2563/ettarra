@@ -111,7 +111,7 @@ export function ProductModal({ coffee, onClose }: ProductModalProps) {
                   {coffee.name}
                 </h1>
                 <p className="mt-1 text-xs text-[#6b6159]">
-                  {coffee.estate} — {coffee.region}
+                  {coffee.estate}, {coffee.region}
                 </p>
               </div>
               <button

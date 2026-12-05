@@ -1,4 +1,4 @@
-# Design System — Ettarra
+# Design System: Ettarra
 
 ## Visual World & Tone
 
@@ -19,9 +19,9 @@ Full-viewport espresso cinema (`#0D0A09`), warm roasted umber (`#16110E`), bone 
 
 ## Typography
 
-- **Display (`--font-display`)**: `Playfair Display` (400, 500, 600) — primary display face for large centered film titles, wordmark, and editorial headings.
-- **UI & Body (`--font-sans`)**: `Source Sans 3` / Source Sans Pro Regular (400, 500, 600) — secondary typeface for body copy, navigation, and shopping controls.
-- **Telemetry & Pricing (`--font-mono`)**: `JetBrains Mono` (400, 500) with `tabular-nums` — prices, elevation, coordinates, and brew ratios.
+- **Display (`--font-display`)**: `Playfair Display` (400, 500, 600): primary display face for large centered film titles, wordmark, and editorial headings.
+- **UI & Body (`--font-sans`)**: `Source Sans 3` / Source Sans Pro Regular (400, 500, 600): secondary typeface for body copy, navigation, and shopping controls.
+- **Telemetry & Pricing (`--font-mono`)**: `JetBrains Mono` (400, 500) with `tabular-nums`: prices, elevation, coordinates, and brew ratios.
 
 ## Motion & Accessibility
 
