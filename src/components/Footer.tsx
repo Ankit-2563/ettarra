@@ -304,20 +304,31 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Monumental wordmark in project's primary font (Playfair Display) */}
-        <div className="mt-16 overflow-hidden sm:mt-24">
-          <div
-            data-footer-wordmark
-            className="select-none text-center font-display text-[22vw] leading-[0.86] font-normal tracking-[-0.03em] text-[#1a1614] will-change-transform sm:text-[18vw]"
-          >
-            ettarra
+        {/* Monumental wordmark spanning full container width in Playfair Display */}
+        <div className="mt-14 overflow-hidden sm:mt-20">
+          <div data-footer-wordmark className="will-change-transform">
+            <svg
+              viewBox="0 0 740 205"
+              role="img"
+              aria-label="ettarra"
+              className="block h-auto w-full select-none overflow-visible"
+            >
+              <text
+                x="370"
+                y="176"
+                textAnchor="middle"
+                className="fill-[#1a1614] font-display text-[238px] font-normal tracking-[-0.03em]"
+              >
+                ettarra
+              </text>
+            </svg>
           </div>
         </div>
 
         {/* Bottom legal bar */}
-        <div className="mt-8 flex flex-col justify-between gap-3 border-t border-[#1a1614]/10 pt-6 text-[11px] text-[#6b6159] sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#1a1614]/10 pt-6 text-[11px] text-[#6b6159] sm:flex-row sm:items-center">
           <p>© 2026 Ettarra Coffee Roasters. All rights reserved.</p>
-          <p>Roasted in Mumbai. Grown across India.</p>
+          <p>Designed and developed by Kairos</p>
         </div>
       </div>
     </footer>
