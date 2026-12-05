@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cinema: #0d0a09;
+  --bg-cinema-elevated: #16110e;
+  --bg-cinema-surface: #1d1714;
+
+  --ink-light: #f4efe6;
+  --ink-light-secondary: #c7bdb4;
+  --ink-light-muted: #8e837a;
+
+  --accent: #c86d4e;
+  --accent-hover: #da8163;
+
+  --border-hairline: rgba(244, 239, 230, 0.14);
+  --border-strong: rgba(244, 239, 230, 0.28);
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-cinema: var(--bg-cinema);
+  --color-cinema-elevated: var(--bg-cinema-elevated);
+  --color-cinema-surface: var(--bg-cinema-surface);
+  --color-ink-light: var(--ink-light);
+  --color-ink-light-secondary: var(--ink-light-secondary);
+  --color-ink-light-muted: var(--ink-light-muted);
+  --color-accent: var(--accent);
+
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-source-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-cinema);
+  color: var(--ink-light);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-cinema);
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--bg-cinema);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> scroll containment and top-layer transitions */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(8, 6, 5, 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-fade-in 260ms var(--ease-editorial);
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-fade-in 260ms var(--ease-editorial);
+  }
+}
+
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
