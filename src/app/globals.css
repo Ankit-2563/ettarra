@@ -60,6 +60,15 @@ body {
   color: #faf8f5;
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #faf8f5 inset;
+  -webkit-text-fill-color: #1a1614;
+  caret-color: #1a1614;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

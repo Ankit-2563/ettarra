@@ -150,16 +150,16 @@ export function Footer() {
         {/* Top row: Newsletter left, 3 link columns right */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
           <div data-footer-slide className="lg:col-span-5">
-            <p className="max-w-xs text-[11px] leading-relaxed tracking-[0.06em] uppercase text-[#6b6159]">
+            <p className="max-w-sm text-xs leading-relaxed tracking-[0.08em] uppercase text-[#6b6159]">
               Sign up for Tuesday roast notes (10% off your first bag)
             </p>
 
             {status === "submitted" ? (
               <div
                 role="status"
-                className="mt-4 inline-flex items-center gap-2 rounded-[6px] border border-[#1a1614]/15 bg-[#f2efe9] px-4 py-2.5 text-xs text-[#1a1614]"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-2.5 border border-[#1a1614]/15 bg-[#f2efe9] px-4 py-2.5 text-sm text-[#1a1614]"
               >
-                <CheckIcon className="h-3.5 w-3.5 text-[#4b2e20]" />
+                <CheckIcon className="h-4 w-4 text-[#4b2e20]" />
                 <span>
                   Subscribed <span className="font-medium">{email}</span>
                 </span>
@@ -169,7 +169,7 @@ export function Footer() {
                 <label htmlFor="footer-newsletter-email" className="sr-only">
                   Email address
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center">
                   <input
                     id="footer-newsletter-email"
                     type="email"
@@ -184,13 +184,13 @@ export function Footer() {
                     aria-describedby={
                       status === "error" ? "footer-newsletter-error" : undefined
                     }
-                    placeholder="Email"
-                    className="h-10 flex-1 rounded-[6px] border border-[#1a1614]/25 bg-transparent px-3.5 text-xs text-[#1a1614] placeholder:text-[#8e837a]"
+                    placeholder="Email address"
+                    className="h-11 flex-1 rounded-none border border-[#1a1614]/25 bg-[#faf8f5] px-4 text-sm text-[#1a1614] placeholder:text-[#8e837a] transition-colors focus:border-[#1a1614] focus:outline-none focus-visible:outline-none"
                   />
                   <button
                     type="submit"
                     aria-label="Subscribe to Tuesday roast notes"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-[#1a1614] text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[#1a1614] text-[#faf8f5] transition-colors hover:bg-[#4b2e20] focus-visible:outline-2 focus-visible:outline-[#1a1614] focus-visible:outline-offset-2 cursor-pointer"
                   >
                     <ArrowRightIcon />
                   </button>
@@ -199,7 +199,7 @@ export function Footer() {
                   <p
                     id="footer-newsletter-error"
                     role="alert"
-                    className="mt-2 text-xs text-[#8f3d24]"
+                    className="mt-2 text-xs text-[#6b6159]"
                   >
                     {errorMessage}
                   </p>
@@ -210,10 +210,10 @@ export function Footer() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             <div data-footer-slide>
-              <h3 className="text-[11px] font-medium tracking-[0.08em] uppercase text-[#8e837a]">
+              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#8e837a]">
                 Shop
               </h3>
-              <ul className="mt-4 space-y-2.5 text-xs text-[#1a1614]">
+              <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">
                 <li>
                   <a href="#collection" className="hover:opacity-65 transition-opacity">
                     All Coffee
@@ -238,10 +238,10 @@ export function Footer() {
             </div>
 
             <div data-footer-slide>
-              <h3 className="text-[11px] font-medium tracking-[0.08em] uppercase text-[#8e837a]">
+              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#8e837a]">
                 Ettarra
               </h3>
-              <ul className="mt-4 space-y-2.5 text-xs text-[#1a1614]">
+              <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">
                 <li>
                   <Link href="/menu" className="hover:opacity-65 transition-opacity">
                     Café Menu
@@ -269,10 +269,10 @@ export function Footer() {
             </div>
 
             <div data-footer-slide>
-              <h3 className="text-[11px] font-medium tracking-[0.08em] uppercase text-[#8e837a]">
+              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#8e837a]">
                 Stay in touch
               </h3>
-              <ul className="mt-4 space-y-2.5 text-xs text-[#1a1614]">
+              <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">
                 <li>
                   <a
                     href="#ritual"
@@ -327,7 +327,7 @@ export function Footer() {
         </div>
 
         {/* Bottom legal bar */}
-        <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#1a1614]/10 pt-6 text-[11px] text-[#6b6159] sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#1a1614]/10 pt-6 text-[13px] text-[#6b6159] sm:flex-row sm:items-center">
           <p>© 2026 Ettarra Coffee Roasters. All rights reserved.</p>
           <p>
             Designed and Developed by{" "}
