@@ -260,6 +260,11 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/#contact" className="hover:opacity-65 transition-opacity">
+                    Contact Us
+                  </Link>
+                </li>
+                <li>
                   <a
                     href="mailto:roastery@ettarra.in"
                     className="hover:opacity-65 transition-opacity"

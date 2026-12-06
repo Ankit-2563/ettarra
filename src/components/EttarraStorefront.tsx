@@ -6,6 +6,7 @@ import { RitualScene } from "./RitualScene";
 import { AboutSection } from "./AboutSection";
 import { CollectionScene } from "./CollectionScene";
 import { ProofBandSection } from "./ProofBandSection";
+import { ContactSection } from "./ContactSection";
 import { Footer } from "./Footer";
 import { QuickViewProvider } from "@/context/QuickViewContext";
 
@@ -21,6 +22,7 @@ export function EttarraStorefront() {
         <AboutSection />
         <CollectionScene />
         <ProofBandSection />
+        <ContactSection />
       </main>
       <Footer />
     </QuickViewProvider>

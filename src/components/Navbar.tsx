@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { href: "/#about", id: "about", label: "About" },
   { href: "/#collection", id: "collection", label: "Shop" },
   { href: "/menu", id: null, label: "Menu" },
+  { href: "/#contact", id: "contact", label: "Contact" },
 ];
 
 export function Navbar() {
