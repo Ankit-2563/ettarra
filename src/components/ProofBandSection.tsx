@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from "react";
 import { animate } from "animejs/animation";
-import { onScroll } from "animejs/events";
 import { stagger } from "animejs/utils";
 
 const STATEMENT_WORDS = [
@@ -76,27 +75,21 @@ export function ProofBandSection() {
     }
 
     const words = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
-    const scrollObserver = onScroll({
-      target: section,
-      enter: "top 85%",
-      leave: "top 25%",
-      sync: 0.15,
-    });
 
-    const aWords = animate(words, {
-      opacity: [0.42, 1],
-      duration: 600,
-      delay: stagger(28),
-      ease: "inOutCubic",
-      autoplay: scrollObserver,
-    });
-
-    let counted = false;
+    let played = false;
     const io = new IntersectionObserver(
       (entries) => {
-        if (counted) return;
+        if (played) return;
         if (entries.some((entry) => entry.isIntersecting)) {
-          counted = true;
+          played = true;
+
+          animate(words, {
+            opacity: [0.55, 1],
+            duration: 540,
+            delay: stagger(26),
+            ease: "inOutCubic",
+          });
+
           METRICS.forEach((metric, idx) => {
             const el = metricRefs.current[idx];
             if (!el) return;
@@ -124,8 +117,6 @@ export function ProofBandSection() {
     io.observe(section);
     return () => {
       io.disconnect();
-      aWords.revert();
-      scrollObserver.revert();
     };
   }, []);
 
@@ -137,7 +128,7 @@ export function ProofBandSection() {
     >
       <div className="w-full px-[1.5rem] sm:px-[3rem] lg:px-[6rem]">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#faf8f5]/80">
+          <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#faf8f5]/90">
             Featured in Mumbai Foodie, CurlyTales.
           </p>
 
@@ -148,7 +139,6 @@ export function ProofBandSection() {
                   ref={(el) => {
                     wordRefs.current[index] = el;
                   }}
-                  style={{ opacity: 0.42 }}
                 >
                   {word}
                 </span>
