@@ -6,6 +6,7 @@ import { CloseIcon, MenuIcon } from "./Icons";
 
 const NAV_LINKS = [
   { href: "#ritual", label: "Ritual" },
+  { href: "#about", label: "About" },
   { href: "#collection", label: "Shop" },
 ];
 

@@ -6,6 +6,7 @@ import { Navbar } from "./Navbar";
 import { Preloader } from "./Preloader";
 import { OpeningFilmScene } from "./OpeningFilmScene";
 import { RitualScene } from "./RitualScene";
+import { AboutSection } from "./AboutSection";
 import { CollectionScene } from "./CollectionScene";
 import { Footer } from "./Footer";
 import { ProductModal } from "./ProductModal";
@@ -23,6 +24,7 @@ export function EttarraStorefront() {
       <main id="main-content" className="flex-1">
         <OpeningFilmScene />
         <RitualScene />
+        <AboutSection />
         <CollectionScene onQuickView={setSelectedCoffee} />
       </main>
       <Footer />
