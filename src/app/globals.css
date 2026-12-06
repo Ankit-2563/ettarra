@@ -56,8 +56,8 @@ body {
 }
 
 ::selection {
-  background-color: var(--accent);
-  color: var(--bg-cinema);
+  background-color: #4b2e20;
+  color: #faf8f5;
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {

@@ -328,7 +328,17 @@ export function Footer() {
         {/* Bottom legal bar */}
         <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#1a1614]/10 pt-6 text-[11px] text-[#6b6159] sm:flex-row sm:items-center">
           <p>© 2026 Ettarra Coffee Roasters. All rights reserved.</p>
-          <p>Designed and developed by Kairos</p>
+          <p>
+            Designed and Developed by{" "}
+            <a
+              href="https://kairosartifex.site"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 transition-colors hover:text-[#1a1614]"
+            >
+              Kairos Artifex
+            </a>
+          </p>
         </div>
       </div>
     </footer>
