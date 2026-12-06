@@ -119,7 +119,7 @@ export function ContactSection() {
     >
       <div className="w-full px-[1.5rem] sm:px-[3rem] lg:px-[6rem]">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left column: Heading + concise form + social links */}
+          {/* Left column: Heading at top, form anchored to bottom */}
           <div
             data-contact-reveal
             className="flex flex-col justify-between lg:col-span-5"
@@ -132,41 +132,42 @@ export function ContactSection() {
                 Get in touch with us for any enquiries, wholesale beans, and
                 questions.
               </p>
+            </div>
 
-              {submitted ? (
-                <div
-                  ref={confirmRef}
-                  role="status"
-                  className="mt-8 border border-[#1a1614]/12 bg-[#f2efe9] p-6"
-                >
-                  <div className="flex items-center gap-2 text-[#4b2e20]">
-                    <CheckIcon className="h-4 w-4" />
-                    <h3 className="font-display text-lg font-normal text-[#1a1614]">
-                      Message received
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#544b45]">
-                    Thank you, {name}. We will reply to{" "}
-                    <span className="font-medium text-[#1a1614]">{email}</span>{" "}
-                    shortly.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setMessage("");
-                    }}
-                    className="mt-4 inline-flex min-h-[36px] items-center justify-center border border-[#1a1614]/25 px-4 py-1.5 text-xs font-medium text-[#1a1614] transition-colors hover:bg-[#1a1614] hover:text-[#faf8f5] cursor-pointer"
-                  >
-                    Send another note
-                  </button>
+            {submitted ? (
+              <div
+                ref={confirmRef}
+                role="status"
+                className="mt-8 border border-[#1a1614]/12 bg-[#f2efe9] p-6 lg:mt-0"
+              >
+                <div className="flex items-center gap-2 text-[#4b2e20]">
+                  <CheckIcon className="h-4 w-4" />
+                  <h3 className="font-display text-lg font-normal text-[#1a1614]">
+                    Message received
+                  </h3>
                 </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  noValidate
-                  className="mt-8 w-full space-y-4"
+                <p className="mt-2 text-xs leading-relaxed text-[#544b45]">
+                  Thank you, {name}. We will reply to{" "}
+                  <span className="font-medium text-[#1a1614]">{email}</span>{" "}
+                  shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setMessage("");
+                  }}
+                  className="mt-4 inline-flex min-h-[36px] items-center justify-center border border-[#1a1614]/25 px-4 py-1.5 text-xs font-medium text-[#1a1614] transition-colors hover:bg-[#1a1614] hover:text-[#faf8f5] cursor-pointer"
                 >
+                  Send another note
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="mt-8 w-full space-y-4 lg:mt-0"
+              >
                   <div>
                     <label htmlFor="contact-name" className="sr-only">
                       Name
@@ -237,7 +238,6 @@ export function ContactSection() {
                   </button>
                 </form>
               )}
-            </div>
           </div>
 
           {/* Right column: 2x2 structured details + wide light-palette image */}
