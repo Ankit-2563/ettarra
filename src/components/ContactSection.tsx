@@ -322,8 +322,8 @@ export function ContactSection() {
                 className="relative h-full w-full will-change-transform"
               >
                 <Image
-                  src="/images/coffee-ratnagiri.avif"
-                  alt="Unbleached kraft coffee pouch and roasted beans on pale limestone in soft morning light"
+                  src="/images/contact-cafe.avif"
+                  alt="Warm sunlit minimalist café seating with pale plaster walls, oak bench, and globe pendant lights"
                   fill
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover"
