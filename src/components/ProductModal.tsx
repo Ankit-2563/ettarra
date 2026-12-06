@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { animate } from "animejs/animation";
 import {
   calculatePriceINR,
   CoffeeProduct,
@@ -26,6 +27,38 @@ export function ProductModal({ coffee, onClose }: ProductModalProps) {
 
   const [weight, setWeight] = useState<WeightGrams>(250);
   const [grind, setGrind] = useState<GrindOption>("Whole Bean");
+  const targetPrice = coffee ? calculatePriceINR(coffee.basePriceINR, weight) : 0;
+  const [displayPrice, setDisplayPrice] = useState<number>(targetPrice);
+  const prevPriceRef = useRef<number>(targetPrice);
+
+  useEffect(() => {
+    const from = prevPriceRef.current;
+    const to = targetPrice;
+    prevPriceRef.current = to;
+    if (from === to) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) {
+      const id = window.requestAnimationFrame(() => setDisplayPrice(to));
+      return () => window.cancelAnimationFrame(id);
+    }
+
+    const counter = { val: from };
+    const anim = animate(counter, {
+      val: to,
+      duration: 360,
+      ease: "inOutCubic",
+      onUpdate: () => {
+        setDisplayPrice(Math.round(counter.val));
+      },
+    });
+
+    return () => {
+      anim.pause();
+    };
+  }, [targetPrice]);
 
   const handleClose = () => {
     setWeight(250);
@@ -75,8 +108,6 @@ export function ProductModal({ coffee, onClose }: ProductModalProps) {
   if (!coffee) {
     return <dialog ref={dialogRef} className="hidden" />;
   }
-
-  const priceINR = calculatePriceINR(coffee.basePriceINR, weight);
 
   return (
     <dialog
@@ -236,7 +267,7 @@ export function ProductModal({ coffee, onClose }: ProductModalProps) {
               className="flex min-h-[44px] w-full items-center justify-between bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
             >
               <span>Add to Bag</span>
-              <span className="font-mono tabular-nums">₹{priceINR}</span>
+              <span className="font-mono tabular-nums">₹{displayPrice}</span>
             </button>
           </div>
         </div>
