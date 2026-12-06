@@ -59,9 +59,10 @@ export function OpeningFilmScene() {
         loop
         playsInline
         preload="auto"
-        poster="/images/hero-roastery.jpg"
+        poster="/images/hero-roastery.avif"
         className="absolute inset-0 h-full w-full object-cover brightness-105 will-change-transform"
       >
+        <source src="/videos/coffee-hero-warm.webm" type="video/webm" />
         <source src="/videos/coffee-hero-warm.mp4" type="video/mp4" />
       </video>
 

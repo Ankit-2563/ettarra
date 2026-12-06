@@ -8,19 +8,19 @@ const RITUAL_COLUMNS = [
   {
     title: "Precision in every pour",
     body: "Ninety-three degrees and a thirty-six-second bloom, weighed to the tenth of a gram before water meets grounds.",
-    image: "/images/hero-roastery.jpg",
+    image: "/images/hero-roastery.avif",
     alt: "Ceramic pour-over dripper on a glass carafe and stoneware espresso cup in warm morning light",
   },
   {
     title: "Small-batch drum roasting",
     body: "Twelve-kilogram cast-iron batches profiled for sweetness, rested forty-eight hours, and cupped blind on the bar.",
-    image: "/images/roaster-drum.jpg",
+    image: "/images/roaster-drum.avif",
     alt: "Cast-iron coffee roaster drum releasing freshly roasted beans into a copper cooling tray",
   },
   {
     title: "Direct from Indian estates",
     body: "Single-origin micro-lots from Chikmagalur, Araku Valley, and the Nilgiris, sealed at peak aroma.",
-    image: "/images/coffee-ratnagiri.jpg",
+    image: "/images/coffee-ratnagiri.avif",
     alt: "Unbleached kraft pouch of single-estate Ratnagiri coffee resting on pale limestone beside roasted beans",
   },
 ];
