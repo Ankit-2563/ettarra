@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { animate } from "animejs/animation";
 import { stagger } from "animejs/utils";
 
@@ -115,15 +114,6 @@ export function AboutSection() {
                   </dd>
                 </div>
               </dl>
-
-              <div className="mt-8">
-                <Link
-                  href="/menu"
-                  className="inline-flex min-h-[42px] items-center justify-center border border-[#1a1614]/25 px-6 py-2.5 text-xs font-medium tracking-[0.04em] text-[#1a1614] transition-colors hover:bg-[#1a1614] hover:text-[#faf8f5]"
-                >
-                  Explore café menu
-                </Link>
-              </div>
             </div>
           </div>
         </div>
