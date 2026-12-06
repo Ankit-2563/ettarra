@@ -57,13 +57,7 @@ export function Preloader() {
     const tl = createTimeline({
       defaults: { ease: "inOutCubic" },
     })
-      // 1. Reveal wordmark in center of coffee-brown screen
-      .add(wordmark, {
-        opacity: [0, 1],
-        translateY: [14, 0],
-        duration: 280,
-      })
-      // 2. Fly wordmark up into the exact center of the navbar while backdrop stays solid
+      // 1. Fly wordmark up into the exact center of the navbar
       .add(
         wordmark,
         {
@@ -71,17 +65,17 @@ export function Preloader() {
           translateY: [0, dy],
           scale: [1, targetScale],
           ...(landsOnLight ? { color: ["#f4efe6", "#1a1614"] } : {}),
-          duration: 520,
+          duration: 460,
           ease: "inOutExpo",
         },
-        "+=120"
+        120
       )
-      // 3. Once wordmark is seated in the navbar, dissolve the coffee-brown backdrop
+      // 2. Once wordmark is seated in the navbar, dissolve the coffee-brown backdrop
       .add(
         backdrop,
         {
           opacity: [1, 0],
-          duration: 320,
+          duration: 240,
           ease: "inOutCubic",
           onComplete: () => {
             if (navTarget) {
@@ -90,7 +84,7 @@ export function Preloader() {
             setDone(true);
           },
         },
-        "-=140"
+        "-=100"
       );
 
     return () => {
@@ -115,7 +109,6 @@ export function Preloader() {
 
       <span
         ref={wordmarkRef}
-        style={{ opacity: 0 }}
         className="relative z-10 block origin-center font-display text-5xl font-normal tracking-[0.02em] text-[#f4efe6] sm:text-6xl will-change-transform"
       >
         ettarra

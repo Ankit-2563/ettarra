@@ -11,15 +11,16 @@ import {
   WeightGrams,
 } from "@/data/coffees";
 import { useCart } from "@/context/CartContext";
+import { useQuickView } from "@/context/QuickViewContext";
 import { CheckIcon } from "./Icons";
 
 interface ProductGridCardProps {
   coffee: CoffeeProduct;
-  onQuickView: (coffee: CoffeeProduct) => void;
 }
 
-export function ProductGridCard({ coffee, onQuickView }: ProductGridCardProps) {
+export function ProductGridCard({ coffee }: ProductGridCardProps) {
   const { addItem } = useCart();
+  const { openQuickView } = useQuickView();
   const [weight, setWeight] = useState<WeightGrams>(250);
   const [grind, setGrind] = useState<GrindOption>("Whole Bean");
   const [quickOpen, setQuickOpen] = useState(false);
@@ -48,7 +49,7 @@ export function ProductGridCard({ coffee, onQuickView }: ProductGridCardProps) {
 
         <button
           type="button"
-          onClick={() => onQuickView(coffee)}
+          onClick={() => openQuickView(coffee)}
           aria-label={`Inspect ${coffee.name} roast profile`}
           className="relative flex h-full w-full items-center justify-center p-6 sm:p-8 cursor-pointer"
         >
@@ -143,7 +144,7 @@ export function ProductGridCard({ coffee, onQuickView }: ProductGridCardProps) {
       <div className="pt-3.5">
         <button
           type="button"
-          onClick={() => onQuickView(coffee)}
+          onClick={() => openQuickView(coffee)}
           className="text-left text-xs font-semibold tracking-[0.06em] uppercase text-[#1a1614] hover:text-[#4b2e20] transition-colors cursor-pointer"
         >
           {coffee.name}

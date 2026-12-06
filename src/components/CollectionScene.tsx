@@ -6,7 +6,6 @@ import { stagger } from "animejs/utils";
 import {
   BrewMethod,
   COFFEES,
-  CoffeeProduct,
   RoastLevel,
 } from "@/data/coffees";
 import { FilterDropdown } from "./FilterDropdown";
@@ -28,11 +27,7 @@ const BREW_OPTIONS: ("All" | BrewMethod)[] = [
   "French Press",
 ];
 
-interface CollectionSceneProps {
-  onQuickView: (coffee: CoffeeProduct) => void;
-}
-
-export function CollectionScene({ onQuickView }: CollectionSceneProps) {
+export function CollectionScene() {
   const [roastFilter, setRoastFilter] = useState<"All" | RoastLevel>("All");
   const [brewFilter, setBrewFilter] = useState<"All" | BrewMethod>("All");
   const gridRef = useRef<HTMLDivElement>(null);
@@ -156,11 +151,7 @@ export function CollectionScene({ onQuickView }: CollectionSceneProps) {
           className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
         >
           {filtered.map((coffee) => (
-            <ProductGridCard
-              key={coffee.id}
-              coffee={coffee}
-              onQuickView={onQuickView}
-            />
+            <ProductGridCard key={coffee.id} coffee={coffee} />
           ))}
         </div>
       </div>

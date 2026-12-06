@@ -12,11 +12,25 @@ export function OpeningFilmScene() {
   const [mountVideo, setMountVideo] = useState(false);
 
   useEffect(() => {
-    // Defer video attachment until after first paint so the AVIF poster paints LCP immediately
-    const raf = window.requestAnimationFrame(() => {
-      setMountVideo(true);
-    });
-    return () => window.cancelAnimationFrame(raf);
+    // Defer video network load until after critical paint / idle so LCP & FCP stay uncontended
+    let cancelled = false;
+    const startVideo = () => {
+      if (!cancelled) setMountVideo(true);
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(startVideo, { timeout: 900 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+
+    const timer = globalThis.setTimeout(startVideo, 600);
+    return () => {
+      cancelled = true;
+      globalThis.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
