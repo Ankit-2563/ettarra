@@ -1,4 +1,5 @@
 import { Preloader } from "./Preloader";
+import { ScrollProgressBar } from "./ScrollProgressBar";
 import { Navbar } from "./Navbar";
 import { OpeningFilmScene } from "./OpeningFilmScene";
 import { RitualScene } from "./RitualScene";
@@ -11,6 +12,7 @@ export function EttarraStorefront() {
   return (
     <QuickViewProvider>
       <Preloader />
+      <ScrollProgressBar />
       <Navbar />
       <main id="main-content" className="flex-1">
         <OpeningFilmScene />

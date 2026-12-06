@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { animate } from "animejs/animation";
+import { onScroll } from "animejs/events";
 import { stagger } from "animejs/utils";
 
 const RITUAL_COLUMNS = [
@@ -39,7 +40,25 @@ export function RitualScene() {
     if (prefersReduced) return;
 
     const items = section.querySelectorAll("[data-ritual-col]");
-    if (items.length === 0) return;
+    const media = section.querySelectorAll("[data-ritual-media]");
+
+    // Scroll-linked subtle vertical parallax on the 3 ritual images
+    const scrollObserver = onScroll({
+      target: section,
+      enter: "top bottom",
+      leave: "bottom top",
+      sync: 0.2,
+    });
+
+    const aParallax =
+      media.length > 0
+        ? animate(media, {
+            translateY: [10, -10],
+            scale: [1.04, 1],
+            ease: "inOutSine",
+            autoplay: scrollObserver,
+          })
+        : null;
 
     let played = false;
     const io = new IntersectionObserver(
@@ -47,13 +66,15 @@ export function RitualScene() {
         if (played) return;
         if (entries.some((entry) => entry.isIntersecting)) {
           played = true;
-          animate(items, {
-            translateY: [18, 0],
-            opacity: [0.85, 1],
-            duration: 580,
-            delay: stagger(90),
-            ease: "inOutCubic",
-          });
+          if (items.length > 0) {
+            animate(items, {
+              translateY: [22, 0],
+              opacity: [0.8, 1],
+              duration: 680,
+              delay: stagger(100),
+              ease: "inOutCubic",
+            });
+          }
           io.disconnect();
         }
       },
@@ -61,7 +82,11 @@ export function RitualScene() {
     );
 
     io.observe(section);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      aParallax?.revert();
+      scrollObserver.revert();
+    };
   }, []);
 
   return (
@@ -76,13 +101,18 @@ export function RitualScene() {
           {RITUAL_COLUMNS.map((col) => (
             <article key={col.title} data-ritual-col className="flex flex-col">
               <div className="relative aspect-[4/4.35] w-full overflow-hidden rounded-none bg-[#ede8de]">
-                <Image
-                  src={col.image}
-                  alt={col.alt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover transition-transform duration-700 ease-in-out hover:scale-[1.03]"
-                />
+                <div
+                  data-ritual-media
+                  className="relative h-full w-full will-change-transform"
+                >
+                  <Image
+                    src={col.image}
+                    alt={col.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-700 ease-in-out hover:scale-[1.03]"
+                  />
+                </div>
               </div>
               <h2 className="mt-5 max-w-[16ch] font-display text-xl leading-[1.25] font-normal text-[#1a1614] sm:text-2xl">
                 {col.title}

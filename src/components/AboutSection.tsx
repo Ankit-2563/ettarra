@@ -3,13 +3,16 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { animate } from "animejs/animation";
+import { onScroll } from "animejs/events";
 import { stagger } from "animejs/utils";
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
+    const photo = photoRef.current;
     if (!section) return;
 
     const prefersReduced = window.matchMedia(
@@ -18,7 +21,22 @@ export function AboutSection() {
     if (prefersReduced) return;
 
     const items = section.querySelectorAll("[data-about-reveal]");
-    if (items.length === 0) return;
+
+    const scrollObserver = onScroll({
+      target: section,
+      enter: "top bottom",
+      leave: "bottom top",
+      sync: 0.2,
+    });
+
+    const aPhoto = photo
+      ? animate(photo, {
+          scale: [1.06, 1],
+          translateY: [12, -12],
+          ease: "inOutSine",
+          autoplay: scrollObserver,
+        })
+      : null;
 
     let played = false;
     const io = new IntersectionObserver(
@@ -26,13 +44,15 @@ export function AboutSection() {
         if (played) return;
         if (entries.some((entry) => entry.isIntersecting)) {
           played = true;
-          animate(items, {
-            translateY: [18, 0],
-            opacity: [0.85, 1],
-            duration: 640,
-            delay: stagger(90),
-            ease: "inOutCubic",
-          });
+          if (items.length > 0) {
+            animate(items, {
+              translateY: [20, 0],
+              opacity: [0.82, 1],
+              duration: 680,
+              delay: stagger(95),
+              ease: "inOutCubic",
+            });
+          }
           io.disconnect();
         }
       },
@@ -40,7 +60,11 @@ export function AboutSection() {
     );
 
     io.observe(section);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      aPhoto?.revert();
+      scrollObserver.revert();
+    };
   }, []);
 
   return (
@@ -55,13 +79,18 @@ export function AboutSection() {
           {/* Left: Portrait architectural café photograph */}
           <div data-about-reveal className="lg:col-span-5">
             <div className="relative aspect-[4/4.8] w-full overflow-hidden bg-[#f2efe9]">
-              <Image
-                src="/images/about-us/cafe-interior.avif"
-                alt="Ettarra coffee house interior with pendant light, timber framing, and warm minimalist seating"
-                fill
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover"
-              />
+              <div
+                ref={photoRef}
+                className="relative h-full w-full will-change-transform"
+              >
+                <Image
+                  src="/images/about-us/cafe-interior.avif"
+                  alt="Ettarra coffee house interior with pendant light, timber framing, and warm minimalist seating"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover"
+                />
+              </div>
             </div>
           </div>
 

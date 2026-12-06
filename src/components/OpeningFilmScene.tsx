@@ -9,10 +9,11 @@ export function OpeningFilmScene() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  const scrollHintRef = useRef<HTMLDivElement>(null);
+  const pulseLineRef = useRef<HTMLSpanElement>(null);
   const [mountVideo, setMountVideo] = useState(false);
 
   useEffect(() => {
-    // Defer video network load until after critical paint / idle so LCP & FCP stay uncontended
     let cancelled = false;
     const startVideo = () => {
       if (!cancelled) setMountVideo(true);
@@ -37,23 +38,35 @@ export function OpeningFilmScene() {
     const section = sectionRef.current;
     const video = videoRef.current;
     const title = titleRef.current;
-    if (!section || !title) return;
+    const scrollHint = scrollHintRef.current;
+    const pulseLine = pulseLineRef.current;
+    if (!section || !title || !scrollHint || !pulseLine) return;
 
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
     if (prefersReduced) return;
 
+    // Timer-driven gentle breathing pulse on the scroll indicator line
+    const aPulse = animate(pulseLine, {
+      scaleY: [0.55, 1],
+      opacity: [0.4, 0.9],
+      duration: 1600,
+      loop: true,
+      alternate: true,
+      ease: "inOutSine",
+    });
+
     const scrollObserver = onScroll({
       target: section,
       enter: "top top",
       leave: "bottom top",
-      sync: 0.25,
+      sync: 0.22,
     });
 
     const aVideo = video
       ? animate(video, {
-          scale: [1, 1.06],
+          scale: [1, 1.07],
           ease: "inOutSine",
           autoplay: scrollObserver,
         })
@@ -61,14 +74,23 @@ export function OpeningFilmScene() {
 
     const aTitle = animate(title, {
       opacity: [1, 0],
-      translateY: [0, -28],
+      translateY: [0, -32],
+      ease: "inOutCubic",
+      autoplay: scrollObserver,
+    });
+
+    const aHint = animate(scrollHint, {
+      opacity: [1, 0],
+      translateY: [0, 14],
       ease: "inOutCubic",
       autoplay: scrollObserver,
     });
 
     return () => {
+      aPulse.revert();
       aVideo?.revert();
       aTitle.revert();
+      aHint.revert();
       scrollObserver.revert();
     };
   }, [mountVideo]);
@@ -79,7 +101,6 @@ export function OpeningFilmScene() {
       aria-label="Opening film"
       className="relative h-dvh w-full overflow-hidden bg-[#1a1411]"
     >
-      {/* Priority AVIF poster renders immediately for fast LCP */}
       <Image
         src="/images/hero-roastery.avif"
         alt="Ettarra pour-over dripper and stoneware espresso cup"
@@ -122,13 +143,17 @@ export function OpeningFilmScene() {
       </div>
 
       <div
+        ref={scrollHintRef}
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center gap-3 text-[#f4efe6]/85"
+        className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center gap-3 text-[#f4efe6]/85 will-change-transform"
       >
         <span className="text-[10px] font-medium tracking-[0.22em] uppercase">
           Scroll
         </span>
-        <span className="h-8 w-px bg-[#f4efe6]/55" />
+        <span
+          ref={pulseLineRef}
+          className="h-8 w-px origin-top bg-[#f4efe6]/60 will-change-transform"
+        />
       </div>
     </section>
   );
