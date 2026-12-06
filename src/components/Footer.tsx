@@ -245,11 +245,6 @@ export function Footer() {
               </h3>
               <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">
                 <li>
-                  <Link href="/menu" className="hover:opacity-65 transition-opacity">
-                    Café Menu
-                  </Link>
-                </li>
-                <li>
                   <Link href="/#ritual" className="hover:opacity-65 transition-opacity">
                     The Ritual
                   </Link>

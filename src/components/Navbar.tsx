@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { href: "/#ritual", id: "ritual", label: "Ritual" },
   { href: "/#about", id: "about", label: "About" },
   { href: "/#collection", id: "collection", label: "Shop" },
-  { href: "/menu", id: null, label: "Menu" },
   { href: "/#contact", id: "contact", label: "Contact" },
 ];
 
