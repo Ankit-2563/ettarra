@@ -1,29 +1,37 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { CloseIcon, MenuIcon } from "./Icons";
 
 const NAV_LINKS = [
-  { href: "#ritual", label: "Ritual" },
-  { href: "#about", label: "About" },
-  { href: "#collection", label: "Shop" },
+  { href: "/#ritual", id: "ritual", label: "Ritual" },
+  { href: "/#about", id: "about", label: "About" },
+  { href: "/#collection", id: "collection", label: "Shop" },
+  { href: "/menu", id: null, label: "Menu" },
 ];
 
 export function Navbar() {
   const { totalItems, openCart } = useCart();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [onLightSurface, setOnLightSurface] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+
+  const onLightSurface = pathname !== "/" || scrolledPastHero;
 
   useEffect(() => {
+    if (pathname !== "/") return;
+
     const updateSurface = () => {
       const ritualEl = document.getElementById("ritual");
       if (!ritualEl) {
-        setOnLightSurface(window.scrollY > window.innerHeight * 1.8);
+        setScrolledPastHero(window.scrollY > window.innerHeight * 1.8);
         return;
       }
       const rect = ritualEl.getBoundingClientRect();
-      setOnLightSurface(rect.top <= 64);
+      setScrolledPastHero(rect.top <= 64);
     };
 
     updateSurface();
@@ -33,19 +41,19 @@ export function Navbar() {
       window.removeEventListener("scroll", updateSurface);
       window.removeEventListener("resize", updateSurface);
     };
-  }, []);
+  }, [pathname]);
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    href: string
+    id: string | null
   ) => {
-    const id = href.replace(/^#/, "");
+    setMobileOpen(false);
+    if (!id || pathname !== "/") return;
     const target = document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    setMobileOpen(false);
     target.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.history.replaceState(null, "", href);
+    window.history.replaceState(null, "", `#${id}`);
   };
 
   return (
@@ -66,16 +74,16 @@ export function Navbar() {
       <div className="grid h-[72px] w-full grid-cols-3 items-center px-[1.5rem] sm:px-[3rem] lg:px-[6rem]">
         {/* Left: Navigation links / mobile menu */}
         <div className="flex items-center">
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
             {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
+              <Link
+                key={link.label}
                 href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
+                onClick={(e) => handleNavClick(e, link.id)}
                 className="text-sm font-normal tracking-[0.02em] opacity-85 transition-opacity hover:opacity-100"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -97,13 +105,13 @@ export function Navbar() {
 
         {/* Center: Wordmark target for preloader handoff */}
         <div className="flex justify-center">
-          <a
+          <Link
             id="navbar-brand-target"
-            href="#"
+            href="/"
             className="font-display text-[28px] leading-none font-normal tracking-[0.02em] transition-opacity hover:opacity-75 sm:text-[30px]"
           >
             ettarra
-          </a>
+          </Link>
         </div>
 
         {/* Right: Quiet Bag trigger */}
@@ -132,14 +140,14 @@ export function Navbar() {
         >
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
+              <li key={link.label}>
+                <Link
                   href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
+                  onClick={(e) => handleNavClick(e, link.id)}
                   className="block py-2.5 text-sm font-normal border-b border-current/10 last:border-b-0"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

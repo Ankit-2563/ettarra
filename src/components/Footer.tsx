@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { animate, stagger } from "animejs";
 import { CheckIcon } from "./Icons";
 
@@ -242,19 +243,19 @@ export function Footer() {
               </h3>
               <ul className="mt-4 space-y-2.5 text-xs text-[#1a1614]">
                 <li>
-                  <a href="#ritual" className="hover:opacity-65 transition-opacity">
+                  <Link href="/menu" className="hover:opacity-65 transition-opacity">
+                    Café Menu
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#ritual" className="hover:opacity-65 transition-opacity">
                     The Ritual
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#collection" className="hover:opacity-65 transition-opacity">
-                    Pali Hill Café
-                  </a>
-                </li>
-                <li>
-                  <a href="#collection" className="hover:opacity-65 transition-opacity">
-                    Tuesday Dispatch
-                  </a>
+                  <Link href="/#about" className="hover:opacity-65 transition-opacity">
+                    About Ettarra
+                  </Link>
                 </li>
                 <li>
                   <a
