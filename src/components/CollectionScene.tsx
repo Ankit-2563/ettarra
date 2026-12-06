@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { animate, stagger } from "animejs";
 import {
   BrewMethod,
   COFFEES,
@@ -33,6 +34,9 @@ interface CollectionSceneProps {
 export function CollectionScene({ onQuickView }: CollectionSceneProps) {
   const [roastFilter, setRoastFilter] = useState<"All" | RoastLevel>("All");
   const [brewFilter, setBrewFilter] = useState<"All" | BrewMethod>("All");
+  const gridRef = useRef<HTMLDivElement>(null);
+  const hasScrolledInRef = useRef(false);
+  const isFirstFilterRenderRef = useRef(true);
 
   const filtered = useMemo(() => {
     return COFFEES.filter((coffee) => {
@@ -42,6 +46,61 @@ export function CollectionScene({ onQuickView }: CollectionSceneProps) {
         brewFilter === "All" || coffee.brewMethods.includes(brewFilter);
       return matchesRoast && matchesBrew;
     });
+  }, [roastFilter, brewFilter]);
+
+  const animateCards = () => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) return;
+
+    const cards = grid.querySelectorAll("[data-product-card]");
+    if (cards.length === 0) return;
+
+    return animate(cards, {
+      opacity: [0.15, 1],
+      translateY: [24, 0],
+      scale: [0.985, 1],
+      duration: 700,
+      delay: stagger(90),
+      ease: "inOutCubic",
+    });
+  };
+
+  // Animate product grid on scroll into view
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (hasScrolledInRef.current) return;
+        if (entries.some((entry) => entry.isIntersecting)) {
+          hasScrolledInRef.current = true;
+          animateCards();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.08 }
+    );
+
+    io.observe(grid);
+    return () => io.disconnect();
+  }, []);
+
+  // Animate filtered products smoothly when Roast or Brew filter changes
+  useEffect(() => {
+    if (isFirstFilterRenderRef.current) {
+      isFirstFilterRenderRef.current = false;
+      return;
+    }
+    const anim = animateCards();
+    return () => {
+      anim?.pause();
+    };
   }, [roastFilter, brewFilter]);
 
   return (
@@ -91,7 +150,10 @@ export function CollectionScene({ onQuickView }: CollectionSceneProps) {
           />
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          ref={gridRef}
+          className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {filtered.map((coffee) => (
             <ProductGridCard
               key={coffee.id}

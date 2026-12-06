@@ -37,7 +37,7 @@ export function ProductGridCard({ coffee, onQuickView }: ProductGridCardProps) {
   };
 
   return (
-    <article className="group flex flex-col">
+    <article data-product-card className="group flex flex-col">
       <div
         onMouseLeave={() => setQuickOpen(false)}
         className="relative aspect-[4/4.6] w-full overflow-hidden bg-[#f2efe9]"
