@@ -133,7 +133,7 @@ export function ProofBandSection() {
     <section
       ref={sectionRef}
       aria-label="Guest reception and press"
-      className="w-full bg-[#2e1b12] py-24 text-[#faf8f5] sm:py-32"
+      className="w-full bg-[#4b2e20] py-24 text-[#faf8f5] sm:py-32"
     >
       <div className="w-full px-[1.5rem] sm:px-[3rem] lg:px-[6rem]">
         <div className="mx-auto max-w-4xl text-center">
