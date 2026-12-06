@@ -19,9 +19,9 @@ export function EttarraStorefront() {
       <main id="main-content" className="flex-1">
         <OpeningFilmScene />
         <RitualScene />
+        <ProofBandSection />
         <AboutSection />
         <CollectionScene />
-        <ProofBandSection />
         <ContactSection />
       </main>
       <Footer />
