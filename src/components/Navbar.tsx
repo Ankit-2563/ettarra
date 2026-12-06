@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { animate } from "animejs/animation";
+import { stagger } from "animejs/utils";
 import { useCart } from "@/context/CartContext";
 import { CloseIcon, MenuIcon } from "./Icons";
 
@@ -18,6 +20,8 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const mobilePanelRef = useRef<HTMLElement>(null);
+  const hasMountedRef = useRef(false);
 
   const onLightSurface = pathname !== "/" || scrolledPastHero;
 
@@ -42,6 +46,65 @@ export function Navbar() {
       window.removeEventListener("resize", updateSurface);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    const panel = mobilePanelRef.current;
+    if (!panel) return;
+
+    const links = panel.querySelectorAll("[data-mobile-nav-item]");
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      panel.style.opacity = "0";
+      panel.style.visibility = "hidden";
+      panel.style.transform = "translateY(-10px)";
+      return;
+    }
+
+    if (prefersReduced) {
+      panel.style.visibility = mobileOpen ? "visible" : "hidden";
+      panel.style.opacity = mobileOpen ? "1" : "0";
+      panel.style.transform = "none";
+      return;
+    }
+
+    if (mobileOpen) {
+      panel.style.visibility = "visible";
+      const aPanel = animate(panel, {
+        opacity: [0, 1],
+        translateY: [-10, 0],
+        duration: 300,
+        ease: "inOutCubic",
+      });
+      const aLinks = animate(links, {
+        opacity: [0, 1],
+        translateY: [-6, 0],
+        duration: 280,
+        delay: stagger(35, { start: 40 }),
+        ease: "inOutCubic",
+      });
+      return () => {
+        aPanel.pause();
+        aLinks.pause();
+      };
+    } else {
+      const aPanel = animate(panel, {
+        opacity: 0,
+        translateY: -10,
+        duration: 220,
+        ease: "inOutCubic",
+        onComplete: () => {
+          panel.style.visibility = "hidden";
+        },
+      });
+      return () => {
+        aPanel.pause();
+      };
+    }
+  }, [mobileOpen]);
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -128,31 +191,35 @@ export function Navbar() {
         </div>
       </div>
 
-      {mobileOpen && (
-        <nav
-          id="mobile-nav-panel"
-          aria-label="Mobile"
-          className={`border-t px-[1.5rem] py-4 md:hidden ${
-            onLightSurface
-              ? "border-[#1a1614]/10 bg-[#faf8f5] text-[#1a1614]"
-              : "border-[#f4efe6]/15 bg-[#1a1411]/95 text-[#f4efe6] backdrop-blur-md"
-          }`}
-        >
-          <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <li key={link.label}>
-                <Link
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.id)}
-                  className="block py-2.5 text-sm font-normal border-b border-current/10 last:border-b-0"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      {/* Animated mobile drawer */}
+      <nav
+        id="mobile-nav-panel"
+        ref={mobilePanelRef}
+        aria-label="Mobile"
+        aria-hidden={!mobileOpen}
+        className={`absolute inset-x-0 top-full border-t px-[1.5rem] py-4 shadow-lg md:hidden will-change-transform ${
+          mobileOpen ? "pointer-events-auto" : "pointer-events-none"
+        } ${
+          onLightSurface
+            ? "border-[#1a1614]/10 bg-[#faf8f5] text-[#1a1614]"
+            : "border-[#f4efe6]/15 bg-[#1a1411]/95 text-[#f4efe6] backdrop-blur-md"
+        }`}
+      >
+        <ul className="flex flex-col gap-1">
+          {NAV_LINKS.map((link) => (
+            <li key={link.label} data-mobile-nav-item>
+              <Link
+                href={link.href}
+                tabIndex={mobileOpen ? 0 : -1}
+                onClick={(e) => handleNavClick(e, link.id)}
+                className="block py-2.5 text-sm font-normal border-b border-current/10 last:border-b-0"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

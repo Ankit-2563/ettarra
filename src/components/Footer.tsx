@@ -42,7 +42,7 @@ function InstagramIcon() {
   );
 }
 
-function GlobeIcon() {
+function FacebookIcon() {
   return (
     <svg
       viewBox="0 0 20 20"
@@ -54,13 +54,12 @@ function GlobeIcon() {
       aria-hidden="true"
       className="h-3.5 w-3.5"
     >
-      <circle cx="10" cy="10" r="7.2" />
-      <path d="M2.8 10h14.4M10 2.8c2 2.1 2.8 4.6 2.8 7.2S12 15.1 10 17.2C8 15.1 7.2 12.6 7.2 10S8 4.9 10 2.8Z" />
+      <path d="M11.5 17.5V10.8h2.2l.4-2.6h-2.6V6.6c0-.8.2-1.3 1.3-1.3h1.4V3c-.2 0-1-.1-2-.1-2 0-3.3 1.2-3.3 3.4v1.9H6.8v2.6h2.1v6.7h2.6Z" />
     </svg>
   );
 }
 
-function MapPinIcon() {
+function SpotifyIcon() {
   return (
     <svg
       viewBox="0 0 20 20"
@@ -72,8 +71,10 @@ function MapPinIcon() {
       aria-hidden="true"
       className="h-3.5 w-3.5"
     >
-      <path d="M10 17.2s5.2-4.6 5.2-8.8a5.2 5.2 0 1 0-10.4 0c0 4.2 5.2 8.8 5.2 8.8Z" />
-      <circle cx="10" cy="8.4" r="1.8" />
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="M6.4 8.2c2.5-.7 5.2-.5 7.4.6" />
+      <path d="M7 10.6c2-.5 4.2-.3 6 .6" />
+      <path d="M7.6 12.9c1.5-.4 3.2-.2 4.6.5" />
     </svg>
   );
 }
@@ -276,7 +277,9 @@ export function Footer() {
               <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">
                 <li>
                   <a
-                    href="#ritual"
+                    href="https://www.instagram.com/ettarra_coffee/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 hover:opacity-65 transition-opacity"
                   >
                     <InstagramIcon />
@@ -285,20 +288,24 @@ export function Footer() {
                 </li>
                 <li>
                   <a
-                    href="#collection"
+                    href="https://www.facebook.com/ettarra.coffee/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 hover:opacity-65 transition-opacity"
                   >
-                    <GlobeIcon />
-                    <span>Roast Ledger</span>
+                    <FacebookIcon />
+                    <span>Facebook</span>
                   </a>
                 </li>
                 <li>
                   <a
-                    href="#ritual"
+                    href="https://open.spotify.com/playlist/7gS59Rc2bmpgQCh5LOwagR?si=083a56b06f4a4b89&nd=1&dlsi=88d8261818714de9"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 hover:opacity-65 transition-opacity"
                   >
-                    <MapPinIcon />
-                    <span>Bandra West</span>
+                    <SpotifyIcon />
+                    <span>Spotify</span>
                   </a>
                 </li>
               </ul>
