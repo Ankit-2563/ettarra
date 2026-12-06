@@ -2,7 +2,6 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import { animate, stagger } from "animejs";
-import { CheckIcon } from "./Icons";
 
 interface FilterDropdownProps<T extends string> {
   label: string;
@@ -191,9 +190,6 @@ export function FilterDropdown<T extends string>({
                 }`}
               >
                 <span>{opt}</span>
-                {selected && (
-                  <CheckIcon className="h-3.5 w-3.5 text-[#1a1614]" />
-                )}
               </button>
             </li>
           );
