@@ -169,12 +169,12 @@ export function ProofBandSection() {
                   ref={(el) => {
                     metricRefs.current[idx] = el;
                   }}
-                  className="font-display text-4xl font-normal tracking-[-0.02em] text-[#faf8f5] tabular-nums sm:text-5xl"
+                  className="font-sans text-4xl font-semibold tracking-[-0.02em] text-[#faf8f5] tabular-nums sm:text-5xl"
                 >
                   {metric.fallback}
                 </span>
               </dd>
-              <dt className="order-2 mt-2.5 text-xs tracking-[0.04em] text-[#faf8f5]/85 sm:text-sm">
+              <dt className="order-2 mt-2.5 font-display text-sm tracking-[0.02em] text-[#faf8f5]/85 sm:text-base">
                 {metric.label}
               </dt>
             </div>
