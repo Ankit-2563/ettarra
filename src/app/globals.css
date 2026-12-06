@@ -93,11 +93,11 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
+  dialog[open]:not([data-drawer]) {
     animation: dialog-fade-in 260ms var(--ease-editorial);
   }
   dialog[open]::backdrop {
-    animation: backdrop-fade-in 260ms var(--ease-editorial);
+    animation: backdrop-fade-in 320ms var(--ease-editorial);
   }
 }
 

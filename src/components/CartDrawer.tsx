@@ -146,12 +146,45 @@ export function CartDrawer() {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     if (isOpen) {
       if (!dialog.open) {
         dialog.showModal();
       }
+      if (prefersReduced) {
+        dialog.style.transform = "translateX(0%)";
+        return;
+      }
+      const anim = animate(dialog, {
+        translateX: ["100%", "0%"],
+        duration: 380,
+        ease: "inOutCubic",
+      });
+      return () => {
+        anim.pause();
+      };
     } else if (dialog.open) {
-      dialog.close();
+      if (prefersReduced) {
+        dialog.close();
+        return;
+      }
+      const anim = animate(dialog, {
+        translateX: ["0%", "100%"],
+        duration: 280,
+        ease: "inOutCubic",
+        onComplete: () => {
+          if (dialog.open) {
+            dialog.close();
+          }
+          dialog.style.transform = "";
+        },
+      });
+      return () => {
+        anim.pause();
+      };
     }
   }, [isOpen]);
 
@@ -255,6 +288,7 @@ export function CartDrawer() {
   return (
     <dialog
       ref={dialogRef}
+      data-drawer
       aria-labelledby="cart-drawer-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -262,7 +296,7 @@ export function CartDrawer() {
       }}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-[#1a1614]/15 bg-[#faf8f5] p-0 text-[#1a1614] shadow-2xl"
+      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-[#1a1614]/15 bg-[#faf8f5] p-0 text-[#1a1614] shadow-2xl will-change-transform"
     >
       <div className="flex h-full flex-col">
         {/* Header */}
