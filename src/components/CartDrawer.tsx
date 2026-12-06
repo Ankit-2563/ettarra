@@ -81,7 +81,14 @@ export function CartDrawer() {
     if (!rawProfile) return null;
     try {
       const parsed = JSON.parse(rawProfile) as CustomerProfile;
-      if (parsed && parsed.name && parsed.phone && parsed.address) {
+      if (
+        parsed &&
+        parsed.name?.trim() &&
+        parsed.phone?.trim() &&
+        parsed.email?.trim() &&
+        parsed.address?.trim() &&
+        parsed.cityPin?.trim()
+      ) {
         return parsed;
       }
       return null;
@@ -90,15 +97,41 @@ export function CartDrawer() {
     }
   }, [rawProfile]);
 
+  const draftProfile = useMemo<CustomerProfile>(() => {
+    if (!rawProfile) return DEFAULT_PROFILE;
+    try {
+      const parsed = JSON.parse(rawProfile) as Partial<CustomerProfile>;
+      return { ...DEFAULT_PROFILE, ...parsed };
+    } catch {
+      return DEFAULT_PROFILE;
+    }
+  }, [rawProfile]);
+
   const dialogRef = useRef<HTMLDialogElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const pressedOutsideRef = useRef(false);
 
   const [step, setStep] = useState<"bag" | "details" | "confirmed">("bag");
-  const [form, setForm] = useState<CustomerProfile>(DEFAULT_PROFILE);
+  const [formOverrides, setFormOverrides] = useState<Partial<CustomerProfile>>({});
   const [saveForNext, setSaveForNext] = useState(true);
   const [formError, setFormError] = useState("");
   const [orderRef, setOrderRef] = useState("ETT-1042");
+
+  const form = useMemo<CustomerProfile>(
+    () => ({ ...draftProfile, ...formOverrides }),
+    [draftProfile, formOverrides]
+  );
+
+  const updateField = <K extends keyof CustomerProfile>(
+    key: K,
+    value: CustomerProfile[K]
+  ) => {
+    const next = { ...form, [key]: value };
+    setFormOverrides((prev) => ({ ...prev, [key]: value }));
+    if (saveForNext) {
+      saveProfileStorage(next);
+    }
+  };
 
   const shippingINR = subtotalINR >= freeShippingThresholdINR || subtotalINR === 0 ? 0 : 90;
   const totalINR = subtotalINR + shippingINR;
@@ -177,9 +210,7 @@ export function CartDrawer() {
   );
 
   const openDetailsStep = () => {
-    if (savedProfile) {
-      setForm(savedProfile);
-    }
+    setFormOverrides({});
     setFormError("");
     setStep("details");
   };
@@ -187,6 +218,13 @@ export function CartDrawer() {
   const completeOrder = (profileToUse: CustomerProfile) => {
     if (saveForNext) {
       saveProfileStorage(profileToUse);
+    } else {
+      try {
+        window.localStorage.removeItem(PROFILE_KEY);
+        window.dispatchEvent(new Event(PROFILE_EVENT));
+      } catch {
+        // Ignore storage errors
+      }
     }
     const randomNum = 1000 + Math.floor(Math.random() * 8999);
     setOrderRef(`ETT-${randomNum}`);
@@ -359,7 +397,7 @@ export function CartDrawer() {
                   autoComplete="name"
                   required
                   value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  onChange={(e) => updateField("name", e.target.value)}
                   placeholder="Ananya Sharma"
                   className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
                 />
@@ -379,7 +417,7 @@ export function CartDrawer() {
                     autoComplete="tel"
                     required
                     value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    onChange={(e) => updateField("phone", e.target.value)}
                     placeholder="+91 98200 00000"
                     className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
                   />
@@ -397,7 +435,7 @@ export function CartDrawer() {
                     autoComplete="email"
                     required
                     value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    onChange={(e) => updateField("email", e.target.value)}
                     placeholder="you@domain.com"
                     className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
                   />
@@ -417,7 +455,7 @@ export function CartDrawer() {
                   autoComplete="street-address"
                   required
                   value={form.address}
-                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  onChange={(e) => updateField("address", e.target.value)}
                   placeholder="14 Zig Zag Road, Pali Hill"
                   className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
                 />
@@ -436,7 +474,7 @@ export function CartDrawer() {
                   autoComplete="postal-code"
                   required
                   value={form.cityPin}
-                  onChange={(e) => setForm({ ...form, cityPin: e.target.value })}
+                  onChange={(e) => updateField("cityPin", e.target.value)}
                   placeholder="Mumbai 400050"
                   className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
                 />
@@ -454,7 +492,7 @@ export function CartDrawer() {
                         key={method}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setForm({ ...form, payment: method })}
+                        onClick={() => updateField("payment", method)}
                         className={`min-h-[38px] border px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                           active
                             ? "border-[#1a1614] bg-[#1a1614] text-[#faf8f5]"
