@@ -97,7 +97,7 @@ export function ProductModal({ coffee, onClose }: ProductModalProps) {
             alt={coffee.imageAlt}
             fill
             sizes="(max-width: 768px) 100vw, 320px"
-            className="object-contain p-8 drop-shadow-[0_18px_26px_rgba(26,22,20,0.14)]"
+            className="object-contain p-8 drop-shadow-[0_16px_16px_rgba(0,0,0,0.04)]"
           />
         </div>
 

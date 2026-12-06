@@ -75,7 +75,7 @@ export function RitualScene() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-7 lg:gap-8">
           {RITUAL_COLUMNS.map((col) => (
             <article key={col.title} data-ritual-col className="flex flex-col">
-              <div className="relative aspect-[4/4.35] w-full overflow-hidden rounded-[4px] bg-[#ede8de]">
+              <div className="relative aspect-[4/4.35] w-full overflow-hidden rounded-none bg-[#ede8de]">
                 <Image
                   src={col.image}
                   alt={col.alt}

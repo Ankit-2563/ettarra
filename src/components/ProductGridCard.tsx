@@ -58,7 +58,7 @@ export function ProductGridCard({ coffee }: ProductGridCardProps) {
             alt={coffee.imageAlt}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className={`object-contain p-6 transition-transform duration-300 ease-in-out drop-shadow-[0_18px_26px_rgba(26,22,20,0.14)] ${
+            className={`object-contain p-6 transition-transform duration-300 ease-in-out drop-shadow-[0_16px_16px_rgba(0,0,0,0.04)] ${
               quickOpen
                 ? "-translate-y-[15%] scale-[0.78]"
                 : "md:group-hover:-translate-y-[15%] md:group-hover:scale-[0.78] md:group-focus-within:-translate-y-[15%] md:group-focus-within:scale-[0.78]"
