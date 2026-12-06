@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import { animate, stagger } from "animejs";
 
 export function AboutSection() {
@@ -49,15 +50,13 @@ export function AboutSection() {
       className="w-full border-t border-[#1a1614]/10 bg-[#faf8f5] py-20 text-[#1a1614] sm:py-28"
     >
       <div className="w-full px-[1.5rem] sm:px-[3rem] lg:px-[6rem]">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div data-about-reveal className="lg:col-span-5">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div data-about-reveal className="lg:col-span-7">
             <h2 className="font-display text-3xl leading-[1.15] font-normal tracking-[-0.015em] text-[#1a1614] sm:text-4xl lg:text-[2.75rem]">
               About Ettarra
             </h2>
-          </div>
 
-          <div data-about-reveal className="lg:col-span-7">
-            <p className="max-w-[54ch] text-lg leading-[1.65] text-[#1a1614]/85 sm:text-xl">
+            <p className="mt-6 max-w-[54ch] text-lg leading-[1.65] text-[#1a1614]/85 sm:text-xl">
               For the Ettarra siblings, An’na and Tam’ma, coffee is more than a
               beverage, as it is for most coffee lovers. It is nostalgia,
               warmth, and comfort in a cup. Ettarra, the coffee house is just
@@ -83,6 +82,18 @@ export function AboutSection() {
                 </dd>
               </div>
             </dl>
+          </div>
+
+          <div data-about-reveal className="lg:col-span-5">
+            <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-[4px] bg-[#f2efe9]">
+              <Image
+                src="/images/about-us/cafe-interior.avif"
+                alt="Ettarra coffee house interior with pendant light, timber framing, and warm minimalist seating"
+                fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover"
+              />
+            </div>
           </div>
         </div>
       </div>
