@@ -1,9 +1,62 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import { animate } from "animejs/animation";
 import { useCart } from "@/context/CartContext";
 import { CheckIcon, CloseIcon, MinusIcon, PlusIcon } from "./Icons";
+
+interface CustomerProfile {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  cityPin: string;
+  payment: "UPI" | "Card" | "Cash on Delivery";
+}
+
+const PROFILE_KEY = "ettarra_customer_v1";
+const PROFILE_EVENT = "ettarra-profile-change";
+const EMPTY_PROFILE_JSON = "";
+
+const DEFAULT_PROFILE: CustomerProfile = {
+  name: "",
+  phone: "",
+  email: "",
+  address: "",
+  cityPin: "",
+  payment: "UPI",
+};
+
+function subscribeProfile(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(PROFILE_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(PROFILE_EVENT, cb);
+  };
+}
+
+function getProfileSnapshot(): string {
+  try {
+    return window.localStorage.getItem(PROFILE_KEY) ?? EMPTY_PROFILE_JSON;
+  } catch {
+    return EMPTY_PROFILE_JSON;
+  }
+}
+
+function getServerProfileSnapshot(): string {
+  return EMPTY_PROFILE_JSON;
+}
+
+function saveProfileStorage(profile: CustomerProfile) {
+  try {
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    window.dispatchEvent(new Event(PROFILE_EVENT));
+  } catch {
+    // Ignore storage write errors
+  }
+}
 
 export function CartDrawer() {
   const {
@@ -18,12 +71,41 @@ export function CartDrawer() {
     clearCart,
   } = useCart();
 
+  const rawProfile = useSyncExternalStore(
+    subscribeProfile,
+    getProfileSnapshot,
+    getServerProfileSnapshot
+  );
+
+  const savedProfile = useMemo<CustomerProfile | null>(() => {
+    if (!rawProfile) return null;
+    try {
+      const parsed = JSON.parse(rawProfile) as CustomerProfile;
+      if (parsed && parsed.name && parsed.phone && parsed.address) {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }, [rawProfile]);
+
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
   const pressedOutsideRef = useRef(false);
-  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  const [step, setStep] = useState<"bag" | "details" | "confirmed">("bag");
+  const [form, setForm] = useState<CustomerProfile>(DEFAULT_PROFILE);
+  const [saveForNext, setSaveForNext] = useState(true);
+  const [formError, setFormError] = useState("");
+  const [orderRef, setOrderRef] = useState("ETT-1042");
+
+  const shippingINR = subtotalINR >= freeShippingThresholdINR || subtotalINR === 0 ? 0 : 90;
+  const totalINR = subtotalINR + shippingINR;
 
   const handleClose = () => {
-    setOrderPlaced(false);
+    setStep("bag");
+    setFormError("");
     closeCart();
   };
 
@@ -39,6 +121,25 @@ export function CartDrawer() {
       dialog.close();
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    const el = viewRef.current;
+    if (!el || !isOpen) return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) return;
+
+    const anim = animate(el, {
+      opacity: [0.4, 1],
+      translateY: [8, 0],
+      duration: 240,
+      ease: "inOutCubic",
+    });
+    return () => {
+      anim.pause();
+    };
+  }, [step, isOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDialogElement>) => {
     const dialog = dialogRef.current;
@@ -75,9 +176,42 @@ export function CartDrawer() {
     Math.round((subtotalINR / freeShippingThresholdINR) * 100)
   );
 
-  const handleCheckout = () => {
+  const openDetailsStep = () => {
+    if (savedProfile) {
+      setForm(savedProfile);
+    }
+    setFormError("");
+    setStep("details");
+  };
+
+  const completeOrder = (profileToUse: CustomerProfile) => {
+    if (saveForNext) {
+      saveProfileStorage(profileToUse);
+    }
+    const randomNum = 1000 + Math.floor(Math.random() * 8999);
+    setOrderRef(`ETT-${randomNum}`);
     clearCart();
-    setOrderPlaced(true);
+    setStep("confirmed");
+  };
+
+  const handleSubmitDetails = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (
+      !form.name.trim() ||
+      !form.phone.trim() ||
+      !form.email.trim() ||
+      !form.address.trim() ||
+      !form.cityPin.trim()
+    ) {
+      setFormError("Please complete all delivery fields.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setFormError("Enter a valid email address for order updates.");
+      return;
+    }
+    setFormError("");
+    completeOrder(form);
   };
 
   return (
@@ -93,16 +227,23 @@ export function CartDrawer() {
       className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-[#1a1614]/15 bg-[#faf8f5] p-0 text-[#1a1614] shadow-2xl"
     >
       <div className="flex h-full flex-col">
+        {/* Header */}
         <div className="flex items-center justify-between border-b border-[#1a1614]/10 px-6 py-5">
           <div>
             <h1
               id="cart-drawer-title"
               className="font-display text-2xl font-normal text-[#1a1614]"
             >
-              Roast Bag
+              {step === "details"
+                ? "Delivery & Payment"
+                : step === "confirmed"
+                  ? "Order Confirmed"
+                  : "Roast Bag"}
             </h1>
             <p className="mt-0.5 font-mono text-xs text-[#6b6159] tabular-nums">
-              {totalItems} {totalItems === 1 ? "pouch" : "pouches"}
+              {step === "confirmed"
+                ? orderRef
+                : `${totalItems} ${totalItems === 1 ? "pouch" : "pouches"}`}
             </p>
           </div>
           <button
@@ -115,7 +256,8 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {items.length > 0 && (
+        {/* Shipping progress bar */}
+        {step === "bag" && items.length > 0 && (
           <div className="border-b border-[#1a1614]/10 bg-[#f2efe9] px-6 py-3">
             <p className="text-xs text-[#544b45]">
               {remainingForFreeShipping === 0
@@ -124,30 +266,45 @@ export function CartDrawer() {
             </p>
             <div className="mt-2 h-1 w-full bg-[#1a1614]/10">
               <div
-                className="h-full bg-[#4b2e20] transition-[width] duration-300"
+                className="h-full bg-[#4b2e20] transition-[width] duration-300 ease-in-out"
                 style={{ width: `${shippingProgress}%` }}
               />
             </div>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
-          {orderPlaced ? (
+        {/* Body */}
+        <div ref={viewRef} className="flex-1 overflow-y-auto px-6 py-5">
+          {step === "confirmed" ? (
             <div className="border border-[#1a1614]/10 bg-[#f2efe9] p-6">
               <div className="flex items-center gap-2 text-[#4b2e20]">
                 <CheckIcon className="h-5 w-5" />
                 <h2 className="font-display text-xl text-[#1a1614]">
-                  Roast order reserved
+                  Roast batch reserved
                 </h2>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-[#544b45]">
-                Your beans are queued for Tuesday&apos;s 12kg cast-iron drum
-                batch and will ship within 48 hours of roasting.
+                Order <span className="font-mono font-medium text-[#1a1614]">{orderRef}</span>{" "}
+                is queued for our next cast-iron drum roast and will dispatch
+                within 48 hours.
               </p>
+
+              {(savedProfile || form.name) && (
+                <div className="mt-5 border-t border-[#1a1614]/10 pt-4 text-xs text-[#544b45] space-y-1">
+                  <p className="font-medium text-[#1a1614]">
+                    {(savedProfile ?? form).name} · {(savedProfile ?? form).phone}
+                  </p>
+                  <p>
+                    {(savedProfile ?? form).address}, {(savedProfile ?? form).cityPin}
+                  </p>
+                  <p>Payment: {(savedProfile ?? form).payment}</p>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={handleClose}
-                className="mt-5 inline-flex min-h-[42px] w-full items-center justify-center bg-[#1a1614] px-4 py-2.5 text-sm font-medium text-[#faf8f5] cursor-pointer"
+                className="mt-6 inline-flex min-h-[42px] w-full items-center justify-center bg-[#1a1614] px-4 py-2.5 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
               >
                 Continue browsing
               </button>
@@ -169,6 +326,164 @@ export function CartDrawer() {
                 Explore collection
               </button>
             </div>
+          ) : step === "details" ? (
+            <form
+              id="checkout-details-form"
+              onSubmit={handleSubmitDetails}
+              noValidate
+              className="space-y-4"
+            >
+              <div className="flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={() => setStep("bag")}
+                  className="text-[#6b6159] underline underline-offset-4 hover:text-[#1a1614] cursor-pointer"
+                >
+                  Back to bag
+                </button>
+                <span className="font-mono text-[#1a1614] tabular-nums">
+                  Total ₹{totalINR}
+                </span>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-name"
+                  className="block text-xs font-medium text-[#544b45]"
+                >
+                  Full name
+                </label>
+                <input
+                  id="checkout-name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Ananya Sharma"
+                  className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="checkout-phone"
+                    className="block text-xs font-medium text-[#544b45]"
+                  >
+                    Phone
+                  </label>
+                  <input
+                    id="checkout-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    placeholder="+91 98200 00000"
+                    className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="checkout-email"
+                    className="block text-xs font-medium text-[#544b45]"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="checkout-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="you@domain.com"
+                    className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-address"
+                  className="block text-xs font-medium text-[#544b45]"
+                >
+                  Street address
+                </label>
+                <input
+                  id="checkout-address"
+                  type="text"
+                  autoComplete="street-address"
+                  required
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  placeholder="14 Zig Zag Road, Pali Hill"
+                  className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-city-pin"
+                  className="block text-xs font-medium text-[#544b45]"
+                >
+                  City &amp; PIN code
+                </label>
+                <input
+                  id="checkout-city-pin"
+                  type="text"
+                  autoComplete="postal-code"
+                  required
+                  value={form.cityPin}
+                  onChange={(e) => setForm({ ...form, cityPin: e.target.value })}
+                  placeholder="Mumbai 400050"
+                  className="mt-1.5 h-10 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3 text-sm text-[#1a1614] placeholder:text-[#6b6159]/60 focus:border-[#1a1614] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <span className="block text-xs font-medium text-[#544b45]">
+                  Payment
+                </span>
+                <div className="mt-1.5 grid grid-cols-3 gap-2">
+                  {(["UPI", "Card", "Cash on Delivery"] as const).map((method) => {
+                    const active = form.payment === method;
+                    return (
+                      <button
+                        key={method}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setForm({ ...form, payment: method })}
+                        className={`min-h-[38px] border px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "border-[#1a1614] bg-[#1a1614] text-[#faf8f5]"
+                            : "border-[#1a1614]/20 text-[#544b45] hover:border-[#1a1614]/50"
+                        }`}
+                      >
+                        {method === "Cash on Delivery" ? "COD" : method}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2.5 pt-1 text-xs text-[#544b45] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={saveForNext}
+                  onChange={(e) => setSaveForNext(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#1a1614]"
+                />
+                <span>Save details for 1-click repeat orders</span>
+              </label>
+
+              {formError && (
+                <p role="alert" className="text-xs text-[#8f3d24]">
+                  {formError}
+                </p>
+              )}
+            </form>
           ) : (
             <ul className="divide-y divide-[#1a1614]/10">
               {items.map((item) => (
@@ -191,7 +506,7 @@ export function CartDrawer() {
                         <p className="mt-0.5 text-xs text-[#6b6159]">
                           {item.weightGrams === 1000
                             ? "1kg"
-                            : `${item.weightGrams}g`},{" "}
+                            : `${item.weightGrams}g`}{" "}
                           {item.grind}
                         </p>
                       </div>
@@ -242,24 +557,74 @@ export function CartDrawer() {
           )}
         </div>
 
-        {items.length > 0 && !orderPlaced && (
+        {/* Footer Actions */}
+        {items.length > 0 && step !== "confirmed" && (
           <div className="border-t border-[#1a1614]/10 bg-[#f2efe9] px-6 py-5">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-[#544b45]">Subtotal</span>
-              <span className="font-mono text-lg text-[#1a1614] tabular-nums">
-                ₹{subtotalINR}
-              </span>
+            {step === "bag" && savedProfile && (
+              <div className="mb-4 flex items-start justify-between gap-3 border-b border-[#1a1614]/10 pb-3 text-xs">
+                <div>
+                  <p className="font-medium text-[#1a1614]">
+                    Express Checkout · {savedProfile.name}
+                  </p>
+                  <p className="mt-0.5 text-[#544b45]">
+                    {savedProfile.address}, {savedProfile.cityPin} ·{" "}
+                    {savedProfile.payment}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openDetailsStep}
+                  className="shrink-0 text-[#544b45] underline underline-offset-4 hover:text-[#1a1614] cursor-pointer"
+                >
+                  Edit
+                </button>
+              </div>
+            )}
+
+            <div className="space-y-1 text-xs text-[#544b45]">
+              <div className="flex items-baseline justify-between">
+                <span>Subtotal</span>
+                <span className="font-mono tabular-nums">₹{subtotalINR}</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span>Dispatch</span>
+                <span className="font-mono tabular-nums">
+                  {shippingINR === 0 ? "Complimentary" : `₹${shippingINR}`}
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between pt-1.5 text-sm font-medium text-[#1a1614]">
+                <span>Total</span>
+                <span className="font-mono text-base tabular-nums">
+                  ₹{totalINR}
+                </span>
+              </div>
             </div>
-            <p className="mt-1 text-xs text-[#6b6159]">
-              Roasted to order. Dispatched Tuesday &amp; Friday.
-            </p>
-            <button
-              type="button"
-              onClick={handleCheckout}
-              className="mt-4 flex min-h-[44px] w-full items-center justify-center bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
-            >
-              Reserve roast batch
-            </button>
+
+            {step === "details" ? (
+              <button
+                type="submit"
+                form="checkout-details-form"
+                className="mt-4 flex min-h-[44px] w-full items-center justify-center bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
+              >
+                Place Order (₹{totalINR})
+              </button>
+            ) : savedProfile ? (
+              <button
+                type="button"
+                onClick={() => completeOrder(savedProfile)}
+                className="mt-4 flex min-h-[44px] w-full items-center justify-center bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
+              >
+                Place Express Order (₹{totalINR})
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={openDetailsStep}
+                className="mt-4 flex min-h-[44px] w-full items-center justify-center bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
+              >
+                Checkout (₹{totalINR})
+              </button>
+            )}
           </div>
         )}
       </div>
