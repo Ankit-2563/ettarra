@@ -78,14 +78,15 @@ export function ProofBandSection() {
     const words = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
     const scrollObserver = onScroll({
       target: section,
-      enter: "top 75%",
-      leave: "center center",
-      sync: 0.2,
+      enter: "top 85%",
+      leave: "top 25%",
+      sync: 0.15,
     });
 
     const aWords = animate(words, {
-      opacity: [0.28, 1],
-      delay: stagger(35),
+      opacity: [0.42, 1],
+      duration: 600,
+      delay: stagger(28),
       ease: "inOutCubic",
       autoplay: scrollObserver,
     });
@@ -117,7 +118,7 @@ export function ProofBandSection() {
           io.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
 
     io.observe(section);
@@ -132,23 +133,22 @@ export function ProofBandSection() {
     <section
       ref={sectionRef}
       aria-label="Guest reception and press"
-      className="w-full bg-[#362016] py-24 text-[#faf8f5] sm:py-32"
+      className="w-full bg-[#2e1b12] py-24 text-[#faf8f5] sm:py-32"
     >
       <div className="w-full px-[1.5rem] sm:px-[3rem] lg:px-[6rem]">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#faf8f5]/70">
+          <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#faf8f5]/80">
             Featured in Mumbai Foodie, CurlyTales.
           </p>
 
-          <h2 className="mt-8 font-display text-2xl leading-[1.35] font-normal tracking-[-0.015em] text-[#faf8f5] sm:text-4xl lg:text-[2.65rem]">
+          <h2 className="mt-8 font-display text-2xl leading-[1.24] font-normal tracking-[-0.01em] text-[#faf8f5] sm:text-4xl lg:text-[2.65rem]">
             {STATEMENT_WORDS.map((word, index) => (
               <React.Fragment key={`${word}-${index}`}>
                 <span
                   ref={(el) => {
                     wordRefs.current[index] = el;
                   }}
-                  style={{ opacity: 0.28 }}
-                  className="inline-block will-change-[opacity]"
+                  style={{ opacity: 0.42 }}
                 >
                   {word}
                 </span>
@@ -160,10 +160,10 @@ export function ProofBandSection() {
 
         <dl className="mx-auto mt-16 grid max-w-4xl grid-cols-1 divide-y divide-[#faf8f5]/15 border-t border-[#faf8f5]/15 pt-10 text-center sm:mt-20 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {METRICS.map((metric, idx) => (
-            <div key={metric.id} className="px-4 py-6 sm:py-2">
-              <dt className="order-2 mt-2 text-xs tracking-[0.04em] text-[#faf8f5]/75 sm:text-sm">
-                {metric.label}
-              </dt>
+            <div
+              key={metric.id}
+              className="flex flex-col items-center px-4 py-6 sm:py-2"
+            >
               <dd className="order-1">
                 <span
                   ref={(el) => {
@@ -174,6 +174,9 @@ export function ProofBandSection() {
                   {metric.fallback}
                 </span>
               </dd>
+              <dt className="order-2 mt-2.5 text-xs tracking-[0.04em] text-[#faf8f5]/85 sm:text-sm">
+                {metric.label}
+              </dt>
             </div>
           ))}
         </dl>
