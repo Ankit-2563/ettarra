@@ -165,7 +165,7 @@ export function ContactSection() {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="mt-8 max-w-sm space-y-3"
+                  className="mt-8 w-full space-y-4"
                 >
                   <div>
                     <label htmlFor="contact-name" className="sr-only">
@@ -182,7 +182,7 @@ export function ContactSection() {
                         if (error) setError("");
                       }}
                       placeholder="Name"
-                      className="h-11 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3.5 text-sm text-[#1a1614] placeholder:text-[#6b6159] transition-colors focus:border-[#1a1614] focus:outline-none"
+                      className="h-13 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-4 text-sm text-[#1a1614] placeholder:text-[#6b6159] transition-colors focus:border-[#1a1614] focus:outline-none"
                     />
                   </div>
 
@@ -201,7 +201,7 @@ export function ContactSection() {
                         if (error) setError("");
                       }}
                       placeholder="Email"
-                      className="h-11 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-3.5 text-sm text-[#1a1614] placeholder:text-[#6b6159] transition-colors focus:border-[#1a1614] focus:outline-none"
+                      className="h-13 w-full rounded-none border border-[#1a1614]/20 bg-[#faf8f5] px-4 text-sm text-[#1a1614] placeholder:text-[#6b6159] transition-colors focus:border-[#1a1614] focus:outline-none"
                     />
                   </div>
 
@@ -211,7 +211,7 @@ export function ContactSection() {
                     </label>
                     <textarea
                       id="contact-message"
-                      rows={3}
+                      rows={5}
                       required
                       value={message}
                       onChange={(e) => {
@@ -219,7 +219,7 @@ export function ContactSection() {
                         if (error) setError("");
                       }}
                       placeholder="Message"
-                      className="w-full resize-none rounded-none border border-[#1a1614]/20 bg-[#faf8f5] p-3.5 text-sm text-[#1a1614] placeholder:text-[#6b6159] transition-colors focus:border-[#1a1614] focus:outline-none"
+                      className="min-h-[148px] w-full resize-none rounded-none border border-[#1a1614]/20 bg-[#faf8f5] p-4 text-sm text-[#1a1614] placeholder:text-[#6b6159] transition-colors focus:border-[#1a1614] focus:outline-none"
                     />
                   </div>
 
@@ -231,39 +231,12 @@ export function ContactSection() {
 
                   <button
                     type="submit"
-                    className="flex min-h-[42px] w-full items-center justify-center rounded-none bg-[#1a1614] px-5 py-2.5 text-xs font-medium tracking-[0.04em] text-[#faf8f5] transition-colors duration-200 ease-in-out hover:bg-[#4b2e20] cursor-pointer"
+                    className="flex min-h-[52px] w-full items-center justify-center rounded-none bg-[#1a1614] px-6 py-3 text-xs font-medium tracking-[0.06em] text-[#faf8f5] transition-colors duration-200 ease-in-out hover:bg-[#4b2e20] cursor-pointer"
                   >
                     Send Message
                   </button>
                 </form>
               )}
-            </div>
-
-            <div className="mt-10 flex flex-wrap gap-6 text-xs font-medium text-[#1a1614]">
-              <a
-                href="https://www.instagram.com/ettarra_coffee/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-65"
-              >
-                Instagram
-              </a>
-              <a
-                href="https://www.facebook.com/ettarra.coffee/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-65"
-              >
-                Facebook
-              </a>
-              <a
-                href="https://open.spotify.com/playlist/7gS59Rc2bmpgQCh5LOwagR?si=083a56b06f4a4b89&nd=1&dlsi=88d8261818714de9"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-65"
-              >
-                Spotify
-              </a>
             </div>
           </div>
 
