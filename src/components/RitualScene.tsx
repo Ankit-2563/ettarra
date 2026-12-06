@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { animate, stagger } from "animejs";
+import { animate } from "animejs/animation";
+import { stagger } from "animejs/utils";
 
 const RITUAL_COLUMNS = [
   {

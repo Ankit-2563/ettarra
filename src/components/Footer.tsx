@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { animate, stagger } from "animejs";
+import { animate } from "animejs/animation";
+import { stagger } from "animejs/utils";
 import { CheckIcon } from "./Icons";
 
 function ArrowRightIcon() {
@@ -185,7 +186,7 @@ export function Footer() {
                       status === "error" ? "footer-newsletter-error" : undefined
                     }
                     placeholder="Email address"
-                    className="h-11 flex-1 rounded-none border border-[#1a1614]/25 bg-[#faf8f5] px-4 text-sm text-[#1a1614] placeholder:text-[#8e837a] transition-colors focus:border-[#1a1614] focus:outline-none focus-visible:outline-none"
+                    className="h-11 flex-1 rounded-none border border-[#1a1614]/25 bg-[#faf8f5] px-4 text-sm text-[#1a1614] placeholder:text-[#6b6159] transition-colors focus:border-[#1a1614] focus:outline-none focus-visible:outline-none"
                   />
                   <button
                     type="submit"
@@ -210,7 +211,7 @@ export function Footer() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             <div data-footer-slide>
-              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#8e837a]">
+              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#6b6159]">
                 Shop
               </h3>
               <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">
@@ -238,7 +239,7 @@ export function Footer() {
             </div>
 
             <div data-footer-slide>
-              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#8e837a]">
+              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#6b6159]">
                 Ettarra
               </h3>
               <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">
@@ -269,7 +270,7 @@ export function Footer() {
             </div>
 
             <div data-footer-slide>
-              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#8e837a]">
+              <h3 className="text-xs font-medium tracking-[0.08em] uppercase text-[#6b6159]">
                 Stay in touch
               </h3>
               <ul className="mt-4 space-y-3 text-sm text-[#1a1614]">

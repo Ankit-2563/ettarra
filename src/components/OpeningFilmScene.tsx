@@ -1,18 +1,29 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { animate, onScroll } from "animejs";
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { animate } from "animejs/animation";
+import { onScroll } from "animejs/events";
 
 export function OpeningFilmScene() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  const [mountVideo, setMountVideo] = useState(false);
+
+  useEffect(() => {
+    // Defer video attachment until after first paint so the AVIF poster paints LCP immediately
+    const raf = window.requestAnimationFrame(() => {
+      setMountVideo(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
     const video = videoRef.current;
     const title = titleRef.current;
-    if (!section || !video || !title) return;
+    if (!section || !title) return;
 
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -26,11 +37,13 @@ export function OpeningFilmScene() {
       sync: 0.25,
     });
 
-    const aVideo = animate(video, {
-      scale: [1, 1.06],
-      ease: "inOutSine",
-      autoplay: scrollObserver,
-    });
+    const aVideo = video
+      ? animate(video, {
+          scale: [1, 1.06],
+          ease: "inOutSine",
+          autoplay: scrollObserver,
+        })
+      : null;
 
     const aTitle = animate(title, {
       opacity: [1, 0],
@@ -40,11 +53,11 @@ export function OpeningFilmScene() {
     });
 
     return () => {
-      aVideo.revert();
+      aVideo?.revert();
       aTitle.revert();
       scrollObserver.revert();
     };
-  }, []);
+  }, [mountVideo]);
 
   return (
     <section
@@ -52,19 +65,31 @@ export function OpeningFilmScene() {
       aria-label="Opening film"
       className="relative h-dvh w-full overflow-hidden bg-[#1a1411]"
     >
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        poster="/images/hero-roastery.avif"
-        className="absolute inset-0 h-full w-full object-cover brightness-105 will-change-transform"
-      >
-        <source src="/videos/coffee-hero-warm.webm" type="video/webm" />
-        <source src="/videos/coffee-hero-warm.mp4" type="video/mp4" />
-      </video>
+      {/* Priority AVIF poster renders immediately for fast LCP */}
+      <Image
+        src="/images/hero-roastery.avif"
+        alt="Ettarra pour-over dripper and stoneware espresso cup"
+        fill
+        priority
+        fetchPriority="high"
+        sizes="100vw"
+        className="object-cover brightness-105"
+      />
+
+      {mountVideo && (
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 h-full w-full object-cover brightness-105 will-change-transform"
+        >
+          <source src="/videos/coffee-hero-warm.webm" type="video/webm" />
+          <source src="/videos/coffee-hero-warm.mp4" type="video/mp4" />
+        </video>
+      )}
 
       <div
         aria-hidden="true"
@@ -84,7 +109,7 @@ export function OpeningFilmScene() {
 
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center gap-3 text-[#f4efe6]/80"
+        className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center gap-3 text-[#f4efe6]/85"
       >
         <span className="text-[10px] font-medium tracking-[0.22em] uppercase">
           Scroll

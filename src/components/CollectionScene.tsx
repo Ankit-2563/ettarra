@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { animate, stagger } from "animejs";
+import { animate } from "animejs/animation";
+import { stagger } from "animejs/utils";
 import {
   BrewMethod,
   COFFEES,
@@ -122,13 +123,13 @@ export function CollectionScene({ onQuickView }: CollectionSceneProps) {
                   className={`transition-colors cursor-pointer ${
                     active
                       ? "text-[#1a1614]"
-                      : "text-[#9c938b] hover:text-[#1a1614]"
+                      : "text-[#6b6159] hover:text-[#1a1614]"
                   }`}
                 >
                   {label}
                 </button>
                 {idx < ROAST_TABS.length - 1 && (
-                  <span className="text-[#9c938b]">, </span>
+                  <span className="text-[#6b6159]">, </span>
                 )}
               </React.Fragment>
             );

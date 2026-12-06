@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import { animate, stagger } from "animejs";
+import { animate } from "animejs/animation";
+import { stagger } from "animejs/utils";
 
 interface FilterDropdownProps<T extends string> {
   label: string;

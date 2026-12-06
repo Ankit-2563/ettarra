@@ -1,16 +1,25 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { CoffeeProduct } from "@/data/coffees";
-import { Navbar } from "./Navbar";
 import { Preloader } from "./Preloader";
+import { Navbar } from "./Navbar";
 import { OpeningFilmScene } from "./OpeningFilmScene";
 import { RitualScene } from "./RitualScene";
 import { AboutSection } from "./AboutSection";
 import { CollectionScene } from "./CollectionScene";
 import { Footer } from "./Footer";
-import { ProductModal } from "./ProductModal";
-import { CartDrawer } from "./CartDrawer";
+
+const ProductModal = dynamic(
+  () => import("./ProductModal").then((m) => m.ProductModal),
+  { ssr: false }
+);
+
+const CartDrawer = dynamic(
+  () => import("./CartDrawer").then((m) => m.CartDrawer),
+  { ssr: false }
+);
 
 export function EttarraStorefront() {
   const [selectedCoffee, setSelectedCoffee] = useState<CoffeeProduct | null>(
@@ -28,10 +37,12 @@ export function EttarraStorefront() {
         <CollectionScene onQuickView={setSelectedCoffee} />
       </main>
       <Footer />
-      <ProductModal
-        coffee={selectedCoffee}
-        onClose={() => setSelectedCoffee(null)}
-      />
+      {selectedCoffee && (
+        <ProductModal
+          coffee={selectedCoffee}
+          onClose={() => setSelectedCoffee(null)}
+        />
+      )}
       <CartDrawer />
     </>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { createTimeline } from "animejs";
+import { createTimeline } from "animejs/timeline";
 
 export function Preloader() {
   const [done, setDone] = useState(false);
@@ -60,8 +60,8 @@ export function Preloader() {
       // 1. Reveal wordmark in center of coffee-brown screen
       .add(wordmark, {
         opacity: [0, 1],
-        translateY: [16, 0],
-        duration: 420,
+        translateY: [14, 0],
+        duration: 280,
       })
       // 2. Fly wordmark up into the exact center of the navbar while backdrop stays solid
       .add(
@@ -71,17 +71,17 @@ export function Preloader() {
           translateY: [0, dy],
           scale: [1, targetScale],
           ...(landsOnLight ? { color: ["#f4efe6", "#1a1614"] } : {}),
-          duration: 680,
+          duration: 520,
           ease: "inOutExpo",
         },
-        "+=220"
+        "+=120"
       )
       // 3. Once wordmark is seated in the navbar, dissolve the coffee-brown backdrop
       .add(
         backdrop,
         {
           opacity: [1, 0],
-          duration: 480,
+          duration: 320,
           ease: "inOutCubic",
           onComplete: () => {
             if (navTarget) {

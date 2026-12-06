@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { animate, stagger } from "animejs";
+import { animate } from "animejs/animation";
+import { stagger } from "animejs/utils";
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -66,7 +67,7 @@ export function AboutSection() {
 
             <dl className="mt-10 grid grid-cols-1 gap-6 border-t border-[#1a1614]/10 pt-6 text-xs sm:grid-cols-2">
               <div>
-                <dt className="tracking-[0.08em] uppercase text-[#8e837a]">
+                <dt className="tracking-[0.08em] uppercase text-[#6b6159]">
                   Founders
                 </dt>
                 <dd className="mt-1.5 text-sm font-medium text-[#1a1614]">
@@ -74,7 +75,7 @@ export function AboutSection() {
                 </dd>
               </div>
               <div>
-                <dt className="tracking-[0.08em] uppercase text-[#8e837a]">
+                <dt className="tracking-[0.08em] uppercase text-[#6b6159]">
                   Approach
                 </dt>
                 <dd className="mt-1.5 text-sm font-medium text-[#1a1614]">

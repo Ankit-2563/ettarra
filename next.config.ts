@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   compress: true,
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["animejs"],
+  },
   images: {
     minimumCacheTTL: 31536000,
     formats: ["image/avif", "image/webp"],
