@@ -295,7 +295,7 @@ export function ContactSection() {
                 className="relative h-full w-full will-change-transform"
               >
                 <Image
-                  src="/images/contact-cafe.avif"
+                  src="/images/contact-us/image.avif"
                   alt="Warm sunlit minimalist café seating with pale plaster walls, oak bench, and globe pendant lights"
                   fill
                   sizes="(max-width: 1024px) 100vw, 58vw"
