@@ -111,11 +111,18 @@ export function CartDrawer() {
   const viewRef = useRef<HTMLDivElement>(null);
   const pressedOutsideRef = useRef(false);
 
-  const [step, setStep] = useState<"bag" | "details" | "confirmed">("bag");
+  const [step, setStep] = useState<"bag" | "details" | "confirm" | "confirmed">("bag");
   const [formOverrides, setFormOverrides] = useState<Partial<CustomerProfile>>({});
   const [saveForNext, setSaveForNext] = useState(true);
   const [formError, setFormError] = useState("");
   const [orderRef, setOrderRef] = useState("ETT-1042");
+  const [confirmedSnapshot, setConfirmedSnapshot] = useState<{
+    items: typeof items;
+    subtotalINR: number;
+    shippingINR: number;
+    totalINR: number;
+    profile: CustomerProfile;
+  } | null>(null);
 
   const form = useMemo<CustomerProfile>(
     () => ({ ...draftProfile, ...formOverrides }),
@@ -243,9 +250,13 @@ export function CartDrawer() {
   );
 
   const openDetailsStep = () => {
-    setFormOverrides({});
     setFormError("");
     setStep("details");
+  };
+
+  const openConfirmStep = () => {
+    setFormError("");
+    setStep("confirm");
   };
 
   const completeOrder = (profileToUse: CustomerProfile) => {
@@ -261,6 +272,13 @@ export function CartDrawer() {
     }
     const randomNum = 1000 + Math.floor(Math.random() * 8999);
     setOrderRef(`ETT-${randomNum}`);
+    setConfirmedSnapshot({
+      items: [...items],
+      subtotalINR,
+      shippingINR,
+      totalINR,
+      profile: profileToUse,
+    });
     clearCart();
     setStep("confirmed");
   };
@@ -282,8 +300,13 @@ export function CartDrawer() {
       return;
     }
     setFormError("");
-    completeOrder(form);
+    if (saveForNext) {
+      saveProfileStorage(form);
+    }
+    setStep("confirm");
   };
+
+  const activeProfile = savedProfile && Object.keys(formOverrides).length === 0 ? savedProfile : form;
 
   return (
     <dialog
@@ -308,14 +331,18 @@ export function CartDrawer() {
             >
               {step === "details"
                 ? "Delivery & Payment"
-                : step === "confirmed"
-                  ? "Order Confirmed"
-                  : "Roast Bag"}
+                : step === "confirm"
+                  ? "Confirm Order"
+                  : step === "confirmed"
+                    ? "Order Confirmed"
+                    : "Roast Bag"}
             </h1>
             <p className="mt-0.5 font-mono text-xs text-[#6b6159] tabular-nums">
               {step === "confirmed"
                 ? orderRef
-                : `${totalItems} ${totalItems === 1 ? "pouch" : "pouches"}`}
+                : step === "confirm"
+                  ? `${totalItems} ${totalItems === 1 ? "pouch" : "pouches"} · ₹${totalINR}`
+                  : `${totalItems} ${totalItems === 1 ? "pouch" : "pouches"}`}
             </p>
           </div>
           <button
@@ -361,15 +388,49 @@ export function CartDrawer() {
                 within 48 hours.
               </p>
 
-              {(savedProfile || form.name) && (
+              {(confirmedSnapshot?.profile || savedProfile || form.name) && (
                 <div className="mt-5 border-t border-[#1a1614]/10 pt-4 text-xs text-[#544b45] space-y-1">
                   <p className="font-medium text-[#1a1614]">
-                    {(savedProfile ?? form).name} · {(savedProfile ?? form).phone}
+                    {(confirmedSnapshot?.profile ?? savedProfile ?? form).name} ·{" "}
+                    {(confirmedSnapshot?.profile ?? savedProfile ?? form).phone}
                   </p>
                   <p>
-                    {(savedProfile ?? form).address}, {(savedProfile ?? form).cityPin}
+                    {(confirmedSnapshot?.profile ?? savedProfile ?? form).address},{" "}
+                    {(confirmedSnapshot?.profile ?? savedProfile ?? form).cityPin}
                   </p>
-                  <p>Payment: {(savedProfile ?? form).payment}</p>
+                  <p>
+                    Payment: {(confirmedSnapshot?.profile ?? savedProfile ?? form).payment}
+                  </p>
+                </div>
+              )}
+
+              {confirmedSnapshot && confirmedSnapshot.items.length > 0 && (
+                <div className="mt-4 border-t border-[#1a1614]/10 pt-4 text-xs">
+                  <ul className="space-y-1.5 text-[#544b45]">
+                    {confirmedSnapshot.items.map((item) => (
+                      <li
+                        key={item.key}
+                        className="flex items-baseline justify-between gap-2"
+                      >
+                        <span>
+                          {item.quantity}× {item.name} (
+                          {item.weightGrams === 1000
+                            ? "1kg"
+                            : `${item.weightGrams}g`}{" "}
+                          {item.grind})
+                        </span>
+                        <span className="font-mono text-[#1a1614] tabular-nums">
+                          ₹{item.unitPriceINR * item.quantity}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 flex items-baseline justify-between border-t border-[#1a1614]/10 pt-2.5 text-sm font-medium text-[#1a1614]">
+                    <span>Total Paid</span>
+                    <span className="font-mono tabular-nums">
+                      ₹{confirmedSnapshot.totalINR}
+                    </span>
+                  </div>
                 </div>
               )}
 
@@ -397,6 +458,93 @@ export function CartDrawer() {
               >
                 Explore collection
               </button>
+            </div>
+          ) : step === "confirm" ? (
+            <div className="space-y-5">
+              <div className="flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={() => setStep(savedProfile ? "bag" : "details")}
+                  className="text-[#6b6159] underline underline-offset-4 hover:text-[#1a1614] cursor-pointer"
+                >
+                  {savedProfile ? "Back to bag" : "Back to details"}
+                </button>
+                <span className="font-mono text-[#6b6159]">Review &amp; Confirm</span>
+              </div>
+
+              <div className="border border-[#1a1614]/10 bg-[#f2efe9] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#6b6159]">
+                      Delivering to
+                    </p>
+                    <p className="mt-1.5 text-sm font-medium text-[#1a1614]">
+                      {activeProfile.name} · {activeProfile.phone}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#544b45]">
+                      {activeProfile.address}, {activeProfile.cityPin}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#6b6159]">
+                      {activeProfile.email}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openDetailsStep}
+                    className="shrink-0 text-xs text-[#544b45] underline underline-offset-4 hover:text-[#1a1614] cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-[#1a1614]/10 pt-3 text-xs">
+                  <span className="text-[#6b6159]">Payment method</span>
+                  <span className="font-medium text-[#1a1614]">
+                    {activeProfile.payment}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#6b6159]">
+                  Order Summary
+                </p>
+                <ul className="mt-2 divide-y divide-[#1a1614]/10 border-t border-b border-[#1a1614]/10">
+                  {items.map((item) => (
+                    <li
+                      key={item.key}
+                      className="flex items-center justify-between gap-3 py-3 text-xs"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-12 w-10 shrink-0 bg-[#f2efe9] p-1">
+                          <Image
+                            src={item.image}
+                            alt={item.name}
+                            fill
+                            sizes="40px"
+                            className="object-contain p-0.5"
+                          />
+                        </div>
+                        <div>
+                          <p className="font-display text-sm text-[#1a1614]">
+                            {item.name}
+                          </p>
+                          <p className="text-[#6b6159]">
+                            {item.quantity}×{" "}
+                            {item.weightGrams === 1000
+                              ? "1kg"
+                              : `${item.weightGrams}g`}{" "}
+                            {item.grind}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="font-mono text-sm text-[#1a1614] tabular-nums">
+                        ₹{item.unitPriceINR * item.quantity}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ) : step === "details" ? (
             <form
@@ -678,15 +826,23 @@ export function CartDrawer() {
                 form="checkout-details-form"
                 className="mt-4 flex min-h-[44px] w-full items-center justify-center bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
               >
-                Place Order (₹{totalINR})
+                Review Order (₹{totalINR})
+              </button>
+            ) : step === "confirm" ? (
+              <button
+                type="button"
+                onClick={() => completeOrder(activeProfile)}
+                className="mt-4 flex min-h-[44px] w-full items-center justify-center bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
+              >
+                Confirm Order (₹{totalINR})
               </button>
             ) : savedProfile ? (
               <button
                 type="button"
-                onClick={() => completeOrder(savedProfile)}
+                onClick={openConfirmStep}
                 className="mt-4 flex min-h-[44px] w-full items-center justify-center bg-[#1a1614] px-5 py-3 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#4b2e20] cursor-pointer"
               >
-                Place Express Order (₹{totalINR})
+                Checkout (₹{totalINR})
               </button>
             ) : (
               <button
